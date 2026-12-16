@@ -293,7 +293,7 @@ a {
     [data-drum-intro] .photos > button:nth-child(2) { --peek-lag: var(--peek-stagger); }
 }
 @keyframes intro-copy {
-    from { opacity: 0; transform: translate3d(0,8px,0); }
+    from { opacity: 0; transform: translate3d(0,6px,0); }
     to   { opacity: 1; transform: translate3d(0,0,0); }
 }
 @keyframes intro-peek { from { opacity: 0; } to { opacity: 1; } }
