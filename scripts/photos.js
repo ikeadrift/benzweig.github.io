@@ -6,6 +6,8 @@
   let current = 0;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const guided = photos.hasAttribute('data-guided');
+  const hiddenScale = .91;
 
   function watch(frame, img) {
     function clearPreview() {
@@ -338,7 +340,8 @@
     const full = resetMotion(true);
     if (peer && other && !reduced.matches) {
       peerMotion?.cancel();
-      peerMotion = peer.animate([other,{...other,opacity:0}],{duration:85,easing:'ease-out',fill:'both'});
+      const edge = other.transform==='none' ? 0 : new DOMMatrix(other.transform).m41;
+      peerMotion = peer.animate([other,pose(edge,0,0,hiddenScale)],{duration:85,easing:'ease-out',fill:'both'});
     }
     // Recheck after resizes or rotation while the viewer was open.
     const target = returnRect();
@@ -521,18 +524,28 @@
     g.phase = reduced.matches ? target :
       Math.max(0,Math.min(1,g.phase + (target ? delta : -delta)));
     const amount = g.phase*g.phase*(3-2*g.phase);
-    // The neighboring photo stays on its horizontal track at full size.
-    // Only the selected photo follows the vertical drag.
+    // Use one reversible phase for scale, retreat and opacity. Keep the
+    // center of the neighbor on its horizontal track throughout.
     const {step,shift,progress} = g.neighbor;
     const retreat = (1-amount)*Math.min(36,shift*.32);
     const edge = step*(g.distance-shift+retreat);
-    Object.assign(peer.style,pose(edge,(g.mouse ? progress : 1)*amount));
+    const scale = reduced.matches ? 1 : hiddenScale + (1-hiddenScale)*amount;
+    Object.assign(peer.style,pose(edge,(g.mouse ? progress : 1)*amount,0,scale));
     if (g.phase!==target && !g.frame) {
       g.frame = requestAnimationFrame(() => {
         g.frame = 0;
         paintNeighbor(g);
       });
     }
+  }
+
+  // Keep a quarter of even the smallest vertical movement. The amount of
+  // guidance depends on direction, with a cap so a long swipe is easy to
+  // turn into a dismissal. No latch or time filter to fight on the way back.
+  function guidedY(dx,dy,cutoff) {
+    if (!dx || !dy) return dy;
+    const guidance = 1 / (1 + (dy / (.35*dx))**2 + (dy / (.52*cutoff))**2);
+    return dy * (1 - .75*guidance);
   }
 
   function trackPointer(event) {
@@ -546,9 +559,9 @@
       recordMouse(event);
     }
     const dx = event.clientX - drag.x;
-    const dy = event.clientY - drag.y;
+    const rawY = event.clientY - drag.y;
     if (!moved) {
-      if (Math.hypot(dx,dy) < 6) return;
+      if (Math.hypot(dx,rawY) < 6) return;
       moved = true;
       if (drag.mouse) viewer.classList.add('grabbing');
       drag.cutoff = Math.max(36,Math.min(64,viewer.clientHeight*.075));
@@ -568,7 +581,7 @@
     drag.lastX = event.clientX;
     drag.lastY = event.clientY;
 
-    // The main photo follows both axes continuously.
+    const dy = guided ? guidedY(dx,rawY,drag.cutoff) : rawY;
     const travel = Math.hypot(dx,dy);
     const horizontal = travel ? dx*dx/(travel*travel) : 0;
     const vertical = 1-horizontal;
@@ -587,14 +600,21 @@
     const edgeTravel = peer ? shift : 24*Math.tanh(shift/145);
     const x = -step*(horizontal*edgeTravel + vertical*shift*.86) + drag.from.x*carry;
     const y = dy*(1-.18*horizontal) + drag.from.y*carry;
-    if (!drag.mouse) record(drag.samples,event.timeStamp,x,y);
+    if (!drag.mouse) record(drag.samples,event.timeStamp,x,guided ? rawY : y);
     const fade = drag.mouse ? horizontal*progress : 0;
     Object.assign(image.style,pose(x,1-fade,y,scale));
     // A small buffer keeps tiny hand movements at the boundary from
     // repeatedly reversing the animation. Never flash a newly attached photo.
-    const hide = Math.abs(dy) >= drag.cutoff - (drag.hideNeighbor ? 5 : 0);
+    // Wait for a sideways lead before revealing a neighbor. A vertical
+    // start can turn into a page in the same drag. Once visible, give the
+    // gesture more room to change direction before fading the neighbor.
+    const across = Math.abs(dx), down = Math.abs(rawY);
+    const verticalLead = guided && (drag.hideNeighbor === false
+      ? down > 1.5*across
+      : down > 0 && across < 1.15*down);
+    const hide = verticalLead || down >= drag.cutoff - (drag.hideNeighbor ? 5 : 0);
     if (hide !== drag.hideNeighbor || previous !== peer) drag.lastPaint = performance.now();
-    if (previous !== peer) drag.phase = hide ? 0 : 1;
+    if (previous !== peer) drag.phase = hide || (guided && drag.hideNeighbor) ? 0 : 1;
     drag.hideNeighbor = hide;
     if (peer) {
       drag.neighbor = {step,shift,progress};
