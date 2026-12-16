@@ -85,7 +85,11 @@
     function browsing() {
       observe(Math.round(Math.min(1720,Math.max(1200,innerHeight*1.85))));
     }
-    if (scrollY > 0 && !conserve) browsing();
+    // Keep one observer on phones. Rebuilding it on the first swipe also
+    // queued a burst of decodes during the toolbar animation.
+    if (navigator.maxTouchPoints > 0 || matchMedia('(any-pointer: coarse)').matches) {
+      observe(conserve ? 320 : 900);
+    } else if (scrollY > 0 && !conserve) browsing();
     else {
       observe(320);
       if (!conserve) window.addEventListener('scroll',browsing,{once:true,passive:true});

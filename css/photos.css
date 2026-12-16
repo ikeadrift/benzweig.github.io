@@ -37,6 +37,20 @@
     container-type: inline-size;
 }
 
+/* Leave more room between neighbors without changing their track spans. */
+@media (22em <= width < 36em) {
+    .album .photos.spaced { column-gap: min(6.5vw, 7.8cqw); }
+}
+
+@media (36em <= width < 60em) {
+    .album .photos.spaced { column-gap: clamp(32px, 5.5vw, 42px); }
+}
+
+@media (any-pointer: coarse) {
+    html, body { overflow-x: clip; }
+    .content, .album { touch-action: pan-y pinch-zoom; }
+}
+
 @media (min-width: 36em) and (max-width: 53em) {
     .album { padding-block-end: max(clamp(5.5rem, 12svh, 8rem), env(safe-area-inset-bottom)); }
 }
