@@ -8,8 +8,16 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const guided = photos.hasAttribute('data-guided');
   const hiddenScale = .91;
-  const pageBackdrop = viewer.hasAttribute('data-page-backdrop') &&
-    CSS.supports('-webkit-touch-callout', 'none') && photos.closest('main');
+  const pageBackdrop = CSS.supports('-webkit-touch-callout', 'none') && photos.closest('main');
+  viewer.toggleAttribute('data-page-backdrop', !!pageBackdrop);
+
+  // Safari clips fixed layers at the toolbar. Anchor to the locked page
+  // once, then update only on a layout change or a deliberate grid move.
+  function alignViewer() {
+    viewer.style.inlineSize = document.body.getBoundingClientRect().width + 'px';
+    viewer.style.top = scrollY + 'px';
+  }
+  const pageResize = pageBackdrop && window.ResizeObserver && new ResizeObserver(alignViewer);
 
   function watch(frame, img) {
     function clearPreview() {
@@ -143,8 +151,10 @@
       const delta = rect.top - top + (rect.height - height) / 2;
       if (Math.abs(delta) < 1) break;
       const before = scrollY;
-      window.scrollBy({top:delta,behavior:'instant'});
+      // WebKit can round a fractional scroll again after the next paint.
+      window.scrollBy({top:pageBackdrop ? Math.round(delta) : delta,behavior:'instant'});
       if (scrollY === before) break;
+      if (pageBackdrop) alignViewer();
       photos.dispatchEvent(new Event('galleryreposition'));
       rect = source.getBoundingClientRect();
       if (rect.top >= top && rect.bottom <= top + height) break;
@@ -274,7 +284,10 @@
   function backdrop(level, direct = false) {
     viewer.classList.toggle('dragging', direct);
     viewer.style.setProperty('--reveal', level);
-    if (pageBackdrop) pageBackdrop.style.opacity = String(1-level);
+    if (pageBackdrop) {
+      pageBackdrop.style.opacity = String(1-level);
+      pageBackdrop.style.filter = level ? `blur(${Math.min(16,32*level)}px)` : '';
+    }
   }
 
   function visualPose(node) {
@@ -316,6 +329,10 @@
     if (ticket !== opening || viewer.open || !image.naturalWidth ||
         start.bottom <= 0 || start.top >= innerHeight) return;
     backdrop(0, true);
+    if (pageBackdrop) {
+      alignViewer();
+      pageResize?.observe(document.body, {box:'border-box'});
+    }
     viewer.showModal();
     viewer.focus({preventScroll:true});
     select(index,true);
@@ -355,7 +372,12 @@
       frames[current].classList.remove('selected','arriving');
       quietFocus();
       viewer.close();
-      if (pageBackdrop) pageBackdrop.style.removeProperty('opacity');
+      if (pageBackdrop) {
+        pageResize?.disconnect();
+        viewer.style.removeProperty('inline-size');
+        viewer.style.removeProperty('top');
+        pageBackdrop.style.removeProperty('opacity');
+      }
       frames[current].focus({preventScroll:true});
       image.removeAttribute('src');
       cache.clear();

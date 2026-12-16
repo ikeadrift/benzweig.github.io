@@ -214,18 +214,19 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
     .viewer { padding: max(60px, env(safe-area-inset-top)) 12px max(60px, env(safe-area-inset-bottom)); }
 }
 
-/* Keep the dialog fixed. Fade the page itself under Safari's floating
-   controls so no edge depends on the bounds of a second white layer. */
-@supports (-webkit-touch-callout: none) {
-    .viewer[data-page-backdrop] {
-        max-inline-size: 100svw;
-        overflow: clip;
-    }
-    .viewer[data-page-backdrop]::backdrop { display: none; }
-    .viewer[data-page-backdrop]::after { background: transparent; }
-    @media (prefers-reduced-motion: no-preference) {
-        main:has(+ .viewer[data-page-backdrop][open]:not(.dragging)) {
-            transition: opacity .31s ease-in-out;
-        }
+/* Use the page width on iOS. Let a flick travel under the address bar,
+   but keep offscreen neighbors from widening the document during paging. */
+.viewer[data-page-backdrop] {
+    position: absolute;
+    inset-block-end: auto;
+    block-size: 100dvh;
+    overflow: clip visible;
+}
+.viewer[data-page-backdrop]::backdrop { display: none; }
+.viewer[data-page-backdrop]::before { content: none; }
+.viewer[data-page-backdrop]::after { background: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+    main:has(+ .viewer[data-page-backdrop][open]:not(.dragging)) {
+        transition: opacity .31s ease-in-out, filter .15s ease-out;
     }
 }
