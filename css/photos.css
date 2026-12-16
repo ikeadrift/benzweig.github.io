@@ -47,7 +47,8 @@
 }
 
 @media (any-pointer: coarse) {
-    html, body { overflow-x: clip; }
+    /* The Duo's side controls can leave less room than the device width. */
+    html, body { max-inline-size: 100svw; overflow-x: clip; }
     .content, .album { touch-action: pan-y pinch-zoom; }
 }
 
@@ -213,18 +214,18 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
     .viewer { padding: max(60px, env(safe-area-inset-top)) 12px max(60px, env(safe-area-inset-bottom)); }
 }
 
-/* In iOS Safari a fixed dialog and even its transparent native backdrop
-   can cause a second, delayed fade under the floating address bar. Paint
-   the existing blur and wash in page coordinates, past the bottom edge. */
-@supports (-webkit-touch-callout: none) and (height: 100dvh) {
+/* Keep the dialog fixed. Fade the page itself under Safari's floating
+   controls so no edge depends on the bounds of a second white layer. */
+@supports (-webkit-touch-callout: none) {
     .viewer[data-page-backdrop] {
-        position: absolute;
-        inset-block: var(--viewer-top, 0px) auto;
-        block-size: 100dvh;
-        overflow: visible;
+        max-inline-size: 100svw;
+        overflow: clip;
     }
     .viewer[data-page-backdrop]::backdrop { display: none; }
-    .viewer[data-page-backdrop]::before,
-    .viewer[data-page-backdrop]::after { inset-block: -120px; }
-    .viewer[data-page-backdrop]::after { background: #fbfbfb; }
+    .viewer[data-page-backdrop]::after { background: transparent; }
+    @media (prefers-reduced-motion: no-preference) {
+        main:has(+ .viewer[data-page-backdrop][open]:not(.dragging)) {
+            transition: opacity .31s ease-in-out;
+        }
+    }
 }

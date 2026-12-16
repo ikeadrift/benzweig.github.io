@@ -9,10 +9,7 @@
   const guided = photos.hasAttribute('data-guided');
   const hiddenScale = .91;
   const pageBackdrop = viewer.hasAttribute('data-page-backdrop') &&
-    CSS.supports('(-webkit-touch-callout: none) and (height: 100dvh)');
-  function placeViewer() {
-    viewer.style.setProperty('--viewer-top', scrollY + 'px');
-  }
+    CSS.supports('-webkit-touch-callout', 'none') && photos.closest('main');
 
   function watch(frame, img) {
     function clearPreview() {
@@ -148,7 +145,6 @@
       const before = scrollY;
       window.scrollBy({top:delta,behavior:'instant'});
       if (scrollY === before) break;
-      if (pageBackdrop) placeViewer();
       photos.dispatchEvent(new Event('galleryreposition'));
       rect = source.getBoundingClientRect();
       if (rect.top >= top && rect.bottom <= top + height) break;
@@ -278,6 +274,7 @@
   function backdrop(level, direct = false) {
     viewer.classList.toggle('dragging', direct);
     viewer.style.setProperty('--reveal', level);
+    if (pageBackdrop) pageBackdrop.style.opacity = String(1-level);
   }
 
   function visualPose(node) {
@@ -319,11 +316,6 @@
     if (ticket !== opening || viewer.open || !image.naturalWidth ||
         start.bottom <= 0 || start.top >= innerHeight) return;
     backdrop(0, true);
-    if (pageBackdrop) {
-      placeViewer();
-      window.addEventListener('scroll', placeViewer, {passive:true});
-      window.addEventListener('resize', placeViewer);
-    }
     viewer.showModal();
     viewer.focus({preventScroll:true});
     select(index,true);
@@ -363,10 +355,7 @@
       frames[current].classList.remove('selected','arriving');
       quietFocus();
       viewer.close();
-      if (pageBackdrop) {
-        window.removeEventListener('scroll', placeViewer);
-        window.removeEventListener('resize', placeViewer);
-      }
+      if (pageBackdrop) pageBackdrop.style.removeProperty('opacity');
       frames[current].focus({preventScroll:true});
       image.removeAttribute('src');
       cache.clear();
