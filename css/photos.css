@@ -171,8 +171,8 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 
 .viewer::before {
     /* A fixed blur avoids swapping compositor filters during the handoff. */
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(13px);
+    backdrop-filter: blur(13px);
     opacity: min(1, var(--reveal) * 2);
 }
 
@@ -181,6 +181,8 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: no-preference) {
     .viewer:not(.dragging)::before { transition: opacity .15s ease-out; }
     .viewer:not(.dragging)::after { transition: opacity .31s ease-in-out; }
+    .viewer.opening::before { transition-duration: .125s; }
+    .viewer.opening::after { transition-duration: .25s; }
 }
 
 .viewer img {
@@ -214,8 +216,8 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
     .viewer { padding: max(60px, env(safe-area-inset-top)) 12px max(60px, env(safe-area-inset-bottom)); }
 }
 
-/* Use the page width on iOS. Let a flick travel under the address bar,
-   but keep offscreen neighbors from widening the document during paging. */
+/* Safari crops fixed layers at the floating toolbar. Extend the blur and
+   fade underneath it without letting the neighboring photos widen the page. */
 .viewer[data-page-backdrop] {
     position: absolute;
     inset-block-end: auto;
@@ -223,10 +225,6 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
     overflow: clip visible;
 }
 .viewer[data-page-backdrop]::backdrop { display: none; }
-.viewer[data-page-backdrop]::before { content: none; }
-.viewer[data-page-backdrop]::after { background: transparent; }
-@media (prefers-reduced-motion: no-preference) {
-    main:has(+ .viewer[data-page-backdrop][open]:not(.dragging)) {
-        transition: opacity .31s ease-in-out, filter .15s ease-out;
-    }
-}
+.viewer[data-page-backdrop]::before,
+.viewer[data-page-backdrop]::after { inset-block-end: -120px; }
+.viewer[data-page-backdrop]::after { background: #fbfbfb; }

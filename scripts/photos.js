@@ -8,8 +8,8 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const guided = photos.hasAttribute('data-guided');
   const hiddenScale = .91;
-  const pageBackdrop = CSS.supports('-webkit-touch-callout', 'none') && photos.closest('main');
-  viewer.toggleAttribute('data-page-backdrop', !!pageBackdrop);
+  const pageBackdrop = CSS.supports('-webkit-touch-callout', 'none');
+  viewer.toggleAttribute('data-page-backdrop', pageBackdrop);
 
   // Safari clips fixed layers at the toolbar. Anchor to the locked page
   // once, then update only on a layout change or a deliberate grid move.
@@ -146,7 +146,7 @@
 
     // Center clipped or oversized photos. Account for the grid's translated
     // tiles synchronously, even if Escape arrives before the next frame.
-    if (!closing) backdrop(1, true);
+    if (!closing) backdrop(1, 'direct');
     for (let i = 0; i < 2; i++) {
       const delta = rect.top - top + (rect.height - height) / 2;
       if (Math.abs(delta) < 1) break;
@@ -281,13 +281,10 @@
     return image.getBoundingClientRect();
   }
 
-  function backdrop(level, direct = false) {
-    viewer.classList.toggle('dragging', direct);
+  function backdrop(level, mode) {
+    viewer.classList.toggle('dragging', mode === 'direct');
+    viewer.classList.toggle('opening', mode === 'open');
     viewer.style.setProperty('--reveal', level);
-    if (pageBackdrop) {
-      pageBackdrop.style.opacity = String(1-level);
-      pageBackdrop.style.filter = level ? `blur(${Math.min(16,32*level)}px)` : '';
-    }
   }
 
   function visualPose(node) {
@@ -328,7 +325,7 @@
     const start = source.getBoundingClientRect();
     if (ticket !== opening || viewer.open || !image.naturalWidth ||
         start.bottom <= 0 || start.top >= innerHeight) return;
-    backdrop(0, true);
+    backdrop(0, 'direct');
     if (pageBackdrop) {
       alignViewer();
       pageResize?.observe(document.body, {box:'border-box'});
@@ -339,7 +336,7 @@
     const full = image.getBoundingClientRect();
     moved = false;
     zoom(start, full, full, 1);
-    backdrop(1);
+    backdrop(1, 'open');
   });
 
   function endDrag() {
@@ -376,7 +373,6 @@
         pageResize?.disconnect();
         viewer.style.removeProperty('inline-size');
         viewer.style.removeProperty('top');
-        pageBackdrop.style.removeProperty('opacity');
       }
       frames[current].focus({preventScroll:true});
       image.removeAttribute('src');
@@ -646,7 +642,7 @@
       drag.neighbor = {step,shift,progress};
       paintNeighbor(drag);
     }
-    backdrop(Math.max(0,1-exposure-(1-drag.from.reveal)*carry),true);
+    backdrop(Math.max(0,1-exposure-(1-drag.from.reveal)*carry), 'direct');
   }
   viewer.addEventListener('pointermove', trackPointer);
 
