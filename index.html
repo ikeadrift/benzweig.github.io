@@ -4,54 +4,51 @@
     <meta name="google-site-verification" content="vcqZ-aado4njq3dOuS1Jo4w_5h3xkMkMvEM3GTnhsxQ" />
     <meta charset="utf-8" />
     <title>Benjamin Zweig</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="ikeadrift" />
     <meta name="robots" content="NOODP, index, follow" />
     <meta itemprop="name" content="Benjamin T. F. Zweig">
     <meta itemprop="description" content="ikeadrift">
-    <meta itemprop="image" content="/_img/share.png">
+    <meta itemprop="image" content="https://ikeadrift.com/images/share.png">
     <!-- Twitter Card data -->
     <meta name="twitter:card" content="summary">
     <meta name="twitter:site" content="@ikeadrift">
     <meta name="twitter:title" content="Benjamin T. F. Zweig">
     <meta name="twitter:description" content="ikeadrift">
     <meta name="twitter:creator" content="@ikeadrift">
-    <meta name="twitter:image:src" content="/_img/share.png">
+    <meta name="twitter:image:src" content="https://ikeadrift.com/images/share.png">
     <meta name="twitter:domain" content="ikeadrift.com">
     <!-- Open Graph data (Facebook) -->
     <meta property="og:title" content="Benjamin T. F. Zweig" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="ikeadrift.com/" />
-    <meta property="og:image" content="/_img/share.png" />
+    <meta property="og:url" content="https://ikeadrift.com/" />
+    <meta property="og:image" content="https://ikeadrift.com/images/share.png" />
     <meta property="og:description" content="ikeadrift" />
-    <!-- Apple Icons -->
-    <link rel="apple-touch-icon-precomposed" sizes="57x57" href="/images/favicon/apple-toufacech-icon-57x57.png" />
-    <link rel="apple-touch-icon-precomposed" sizes="114x114" href="/images/favicon/apple-touch-icon-114x114.png" />
-    <link rel="apple-touch-icon-precomposed" sizes="72x72" href="/images/favicon/apple-touch-icon-72x72.png" />
-    <link rel="apple-touch-icon-precomposed" sizes="144x144" href="/images/favicon/apple-touch-icon-144x144.png" />
-    <link rel="apple-touch-icon-precomposed" sizes="60x60" href="/images/favicon/apple-touch-icon-60x60.png" />
-    <link rel="apple-touch-icon-precomposed" sizes="120x120" href="/images/favicon/apple-touch-icon-120x120.png" />
-    <link rel="apple-touch-icon-precomposed" sizes="76x76" href="/images/favicon/apple-touch-icon-76x76.png" />
-    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="/images/favicon/apple-touch-icon-152x152.png" />
+    <script>
+      // Some hybrids advertise a fine pointer even with a touch screen.
+      if (navigator.maxTouchPoints > 0) {
+        document.documentElement.setAttribute('data-touch', '');
+      }
+      // Start the entrance with the first styled frame, independently of Howler.
+      if (!new URLSearchParams(location.search).has('back') &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.setAttribute('data-drum-intro', '');
+      }
+    </script>
+    <link rel="apple-touch-icon" href="/images/favicon/favicon-196x196.png" />
     <!-- Standard Icons -->
     <link rel="icon" type="image/png" href="/images/favicon/favicon-196x196.png" sizes="196x196" />
     <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/png" href="/images/favicon/favicon-32x32.png" sizes="32x32" />
     <link rel="icon" type="image/png" href="/images/favicon/favicon-16x16.png" sizes="16x16" />
     <link rel="icon" type="image/png" href="/images/favicon/favicon-128.png" sizes="128x128" />
-    <!-- Microsoft Metadata -->
-    <meta name="application-name" content="Benjamin T. F. Zweig"/>
-    <meta name="msapplication-TileColor" content="#2017E2" />
-    <meta name="msapplication-TileImage" content="/img/favicon/mstile-144x144.png" />
-    <meta name="msapplication-square70x70logo" content="/img/favicon/mstile-70x70.png" />
-    <meta name="msapplication-square150x150logo" content="/img/favicon/mstile-150x150.png" />
-    <meta name="msapplication-wide310x150logo" content="/img/favicon/mstile-310x150.png" />
-    <meta name="msapplication-square310x310logo" content="/img/favicon/mstile-310x310.png" />
-    
-    <!-- <link href="https://fonts.googleapis.com/css?family=Space+Mono" rel="stylesheet"> -->
-
-    <!-- Chrome Theme Color -->
-    <!--<meta name="theme-color" content="#2017E2"> -->
+    <link rel="preload" href="/fonts/Lars-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/home.css?v=d0f7a7791c6b">
+    <script defer src="/scripts/howler.core.min.js?v=80b9d4fdbd32"></script>
+    <script defer src="/scripts/home.js?v=49ad7d811032"></script>
+    <link rel="stylesheet" href="/css/photos.css?v=9a891884c605">
+    <script defer src="/scripts/photos.js?v=177aae07981e"></script>
+    <script defer src="/scripts/parallax.js?v=79c23dcedbf2"></script>
 
     <!-- Global site tag (gtag.js) - Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=UA-63840458-3"></script>
@@ -62,298 +59,453 @@
 
       gtag('config', 'UA-63840458-3');
     </script>
-
-
-<!--     <script type="text/javascript">
-        var currentTime = new Date().getHours();
-        if (7 <= currentTime && currentTime < 20) {
-            document.write('<link rel="stylesheet" type="text/css" href="/css/style.css" inline>');
-        } else {
-           document.write('<link rel="stylesheet" type="text/css" href="/css/style-dark.css" inline>');
+    <link rel="stylesheet" href="/css/spaced.css?v=0d9f5707d78d">
+    <script>
+      (() => {
+        // Start in CSS, even if audio is still downloading. The scroll effect
+        // measures each button, so only move the image inside it.
+        const pageEntrance = animation => ['intro-copy','intro-peek','intro-rise'].includes(animation.animationName);
+        function catchUpIntro() {
+          if (scrollY <= 0) return;
+          window.removeEventListener('scroll',catchUpIntro);
+          for (const anim of document.getAnimations()) {
+            if (!pageEntrance(anim)) continue;
+            const {delay} = anim.effect.getTiming();
+            const tile = anim.effect.target.closest('.photos button');
+            const lag = tile ? parseFloat(tile.style.getPropertyValue('--peek-lag')) || 0 : 0;
+            // Advance through unused delay only. During the fade or lift,
+            // preserve the current frame and speed up the remaining travel.
+            if (anim.currentTime < delay) anim.currentTime = Math.max(anim.currentTime,delay-lag);
+            // Even a full entrance should take about 220 ms once scrolling starts.
+            anim.updatePlaybackRate(3);
+          }
         }
+        function prepareIntro() {
+          window.removeEventListener('scroll',catchUpIntro);
+          const tiles = [...document.querySelectorAll('.photos > button:nth-child(-n+2)')];
+          tiles.sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+          const stagger = getComputedStyle(document.documentElement).getPropertyValue('--peek-stagger');
+          tiles.forEach((tile,i)=>tile.style.setProperty('--peek-lag',i ? stagger : '0ms'));
+          window.addEventListener('scroll',catchUpIntro,{passive:true});
+          catchUpIntro();
+        }
+        // The markup is complete before deferred audio scripts run.
+        document.addEventListener('readystatechange', () => {
+          if (document.readyState === 'interactive' && document.documentElement.hasAttribute('data-drum-intro')) prepareIntro();
+        });
+        document.addEventListener('focusin',event=>{
+          if (event.target.closest('.article-body,.photos') && event.target.matches(':focus-visible')) {
+            for (const animation of document.getAnimations().filter(pageEntrance)) animation.finish();
+          }
+        });
+      })();
     </script>
-
-    <noscript><link rel="stylesheet" type="text/css" href="/css/style.css" inline></noscript> -->
-    <link rel="stylesheet" type="text/css" href="/css/style.css" inline>
-
 </head>
 
 <body>
+  <main aria-label="Benjamin Zweig">
+  <div class="content">
+    <section class="drum-machine__section" aria-label="Drum machine">
+      <div class="drum-machine__wrapper">
+        <button type="button" class="drum-machine__item drum-machine__item--kick drum-intro"
+                aria-label="Kick" aria-keyshortcuts="Q">
+          <svg aria-hidden="true" class="drum-machine__item-glyph" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+            <path d="M18,17.4648712 L18,21.747965 C21.4504544,20.8598794 24,17.7276789 24,14 C24,9.581722 20.418278,6 16,6 C11.581722,6 8,9.581722 8,14 C8,17.7276789 10.5495456,20.8598794 14,21.747965 L14,17.4648712 C12.8043973,16.7732524 12,15.4805647 12,14 C12,11.790861 13.790861,10 16,10 C18.209139,10 20,11.790861 20,14 C20,15.4805647 19.1956027,16.7732524 18,17.4648712 Z M14,25.8340831 C8.32457332,24.8819269 4,19.9459926 4,14 C4,7.372583 9.372583,2 16,2 C22.627417,2 28,7.372583 28,14 C28,19.9459926 23.6754267,24.8819269 18,25.8340831 L18,30 L14,30 L14,25.8340831 Z"/>
+          </svg>
+          <span class="drum-machine__item-key" id="key_kick"><span hidden>Q</span><svg aria-hidden="true" width="1em" height="1em" viewBox="-200 -860 1000 1000" fill="currentColor"><path transform="scale(1 -1)" d="M571 19 519 -31 447 45Q383 -14 295 -14Q175 -14 102.5 91.5Q30 197 30 361Q30 524 102.5 629Q175 734 295 734Q416 734 487 629.5Q558 525 558 361Q558 201 492 100ZM295 56Q381 56 429.5 144Q478 232 478 361Q478 488 429.5 576Q381 664 295 664Q212 664 161 575.5Q110 487 110 361Q110 231 158 143.5Q206 56 295 56Z"/></svg></span>
+        </button>
+        <button type="button" class="drum-machine__item drum-machine__item--snare drum-intro"
+                aria-label="Snare" aria-keyshortcuts="W">
+          <svg aria-hidden="true" class="drum-machine__item-glyph" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+            <path d="M24,14.6303214 C21.8636441,15.524628 19.0484987,16 16,16 C12.9515013,16 10.1363559,15.524628 8,14.6303214 L8,22 C8,22.0382393 8.48478296,22.4967015 9.67171354,22.9714737 C11.2829496,23.6159682 13.5528327,24 16,24 C18.4471673,24 20.7170504,23.6159682 22.3282865,22.9714737 C23.515217,22.4967015 24,22.0382393 24,22 L24,14.6303214 Z M28,10 L28,22 C28,25.8145602 22.5364006,28 16,28 C9.46359943,28 4,25.8145602 4,22 L4,10 C4,6.18543977 9.46359943,4 16,4 C22.5364006,4 28,6.18543977 28,10 Z M16,12 C18.4471673,12 20.7170504,11.6159682 22.3282865,10.9714737 C23.515217,10.4967015 24,10.0382393 24,10 C24,9.96176075 23.515217,9.50329849 22.3282865,9.02852626 C20.7170504,8.38403184 18.4471673,8 16,8 C13.5528327,8 11.2829496,8.38403184 9.67171354,9.02852626 C8.48478296,9.50329849 8,9.96176075 8,10 C8,10.0382393 8.48478296,10.4967015 9.67171354,10.9714737 C11.2829496,11.6159682 13.5528327,12 16,12 Z"/>
+          </svg>
+          <span class="drum-machine__item-key" id="key_snare"><span hidden>W</span><svg aria-hidden="true" width="1em" height="1em" viewBox="-200 -860 1000 1000" fill="currentColor"><path transform="scale(1 -1)" d="M113 0 26 720H106L167 122H179L249 587H354L419 123H431Q434 150 496 720H576L484 0H370L302 473H297L225 0Z"/></svg></span>
+        </button>
+        <button type="button" class="drum-machine__item drum-machine__item--clap drum-intro"
+                aria-label="Clap" aria-keyshortcuts="E">
+          <svg aria-hidden="true" class="drum-machine__item-glyph" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+            <path d="M8,16 L4,4 L16,8 L28,4 L24,16 L28,28 L16,24 L4,28 L8,16 Z M12.2163702,16 L10.3245553,21.6754447 L16,19.7836298 L21.6754447,21.6754447 L19.7836298,16 L21.6754447,10.3245553 L16,12.2163702 L10.3245553,10.3245553 L12.2163702,16 Z"/>
+          </svg>
+          <span class="drum-machine__item-key" id="key_clap"><span hidden>E</span><svg aria-hidden="true" width="1em" height="1em" viewBox="-200 -860 1000 1000" fill="currentColor"><path transform="scale(1 -1)" d="M89 0V720H502V650H169V406H453V337H169V70H512V0Z"/></svg></span>
+        </button>
+        <button type="button" class="drum-machine__item drum-machine__item--closed drum-intro"
+                aria-label="Closed hi-hat" aria-keyshortcuts="R">
+          <svg aria-hidden="true" class="drum-machine__item-glyph" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+            <path d="M14,19.9517457 C7.21912647,19.6184665 2,17.5654499 2,14 C2,10.4345501 7.21912647,8.38153354 14,8.04825431 L14,4 L18,4 L18,8.04825431 C24.7808735,8.38153354 30,10.4345501 30,14 C30,17.5654499 24.7808735,19.6184665 18,19.9517457 L18,28 L14,28 L14,19.9517457 Z M14,12.0587396 C11.7527401,12.192216 9.7108903,12.5477008 8.14717416,13.0689395 C7.26842545,13.3618557 6.59965908,13.6897608 6.19869512,14 C6.59965908,14.3102392 7.26842545,14.6381443 8.14717416,14.9310605 C10.1643036,15.603437 12.9770443,16 16,16 C19.0229557,16 21.8356964,15.603437 23.8528258,14.9310605 C24.7315746,14.6381443 25.4003409,14.3102392 25.8013049,14 C25.4003409,13.6897608 24.7315746,13.3618557 23.8528258,13.0689395 C22.2891097,12.5477008 20.2472599,12.192216 18,12.0587396 L18,14 L14,14 L14,12.0587396 Z"/>
+          </svg>
+          <span class="drum-machine__item-key" id="key_closed"><span hidden>R</span><svg aria-hidden="true" width="1em" height="1em" viewBox="-200 -860 1000 1000" fill="currentColor"><path transform="scale(1 -1)" d="M67 0V720H258Q381 720 446 671.5Q511 623 511 527Q511 469 470.5 425.5Q430 382 373 363L374 361Q436 356 463 318.5Q490 281 494 193Q499 94 535 0H449Q420 85 414 184Q410 259 384 290Q358 321 283 321H147V0ZM147 395H259Q431 395 431 527Q431 650 261 650H147Z"/></svg></span>
+        </button>
+        <button type="button" class="drum-machine__item drum-machine__item--open drum-intro"
+                aria-label="Open hi-hat" aria-keyshortcuts="T">
+          <svg aria-hidden="true" class="drum-machine__item-glyph" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+            <path fill-rule="evenodd" d="M14,23.9517457 C7.21912647,23.6184665 2,21.5654499 2,18 C2,16.8365578 2.55572351,15.8341569 3.54009513,15 C2.55572351,14.1658431 2,13.1634422 2,12 C2,8.43455014 7.21912647,6.38153354 14,6.04825431 L14,4 L18,4 L18,6.04825431 C24.7808735,6.38153354 30,8.43455014 30,12 C30,13.1634422 29.4442765,14.1658431 28.4599049,15 C29.4442765,15.8341569 30,16.8365578 30,18 C30,21.5654499 24.7808735,23.6184665 18,23.9517457 L18,28 L14,28 L14,23.9517457 Z M14,10.0587396 C11.7527401,10.192216 9.7108903,10.5477008 8.14717416,11.0689395 C7.26842545,11.3618557 6.59965908,11.6897608 6.19869512,12 C6.59965908,12.3102392 7.26842545,12.6381443 8.14717416,12.9310605 C10.1643036,13.603437 12.9770443,14 16,14 C19.0229557,14 21.8356964,13.603437 23.8528258,12.9310605 C24.7315746,12.6381443 25.4003409,12.3102392 25.8013049,12 C25.4003409,11.6897608 24.7315746,11.3618557 23.8528258,11.0689395 C22.2891097,10.5477008 20.2472599,10.192216 18,10.0587396 L18,12 L14,12 L14,10.0587396 Z M8.05324573,17.1006542 C7.22070139,17.3854022 6.58524873,17.7009106 6.19869512,18 C6.59965908,18.3102392 7.26842545,18.6381443 8.14717416,18.9310605 C10.1643036,19.603437 12.9770443,20 16,20 C19.0229557,20 21.8356964,19.603437 23.8528258,18.9310605 C24.7315746,18.6381443 25.4003409,18.3102392 25.8013049,18 C25.4147513,17.7009106 24.7792986,17.3854022 23.9467543,17.1006542 C21.6886126,17.6951493 18.9502684,18 16,18 C13.0497316,18 10.3113874,17.6951493 8.05324573,17.1006542 Z"/>
+          </svg>
+          <span class="drum-machine__item-key" id="key_open"><span hidden>T</span><svg aria-hidden="true" width="1em" height="1em" viewBox="-200 -860 1000 1000" fill="currentColor"><path transform="scale(1 -1)" d="M261 0V650H32V720H570V650H341V0Z"/></svg></span>
+        </button>
+        <button type="button" class="drum-machine__item drum-machine__item--cymbal drum-intro-2"
+                aria-label="Cymbal" aria-keyshortcuts="Y">
+          <svg aria-hidden="true" class="drum-machine__item-glyph" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+            <path d="M18,11.1715729 L24.5857864,4.58578644 L27.4142136,7.41421356 L20.8284271,14 L26,14 L26,18 L20.8284271,18 L27.4142136,24.5857864 L24.5857864,27.4142136 L18,20.8284271 L18,26 L14,26 L14,20.8284271 L7.41421356,27.4142136 L4.58578644,24.5857864 L11.1715729,18 L6,18 L6,14 L11.1715729,14 L4.58578644,7.41421356 L7.41421356,4.58578644 L14,11.1715729 L14,6 L18,6 L18,11.1715729 Z M14,14 L14,18 L18,18 L18,14 L14,14 Z"/>
+          </svg>
+          <span class="drum-machine__item-key" id="key_cymbal"><span hidden>Y</span><svg aria-hidden="true" width="1em" height="1em" viewBox="-200 -860 1000 1000" fill="currentColor"><path transform="scale(1 -1)" d="M264 0V281L34 720H127L304 356L482 720H567L346 281V0Z"/></svg></span>
+        </button>
+        <button type="button" class="drum-machine__item drum-machine__item--cowbell mobile-hide hidden"
+                aria-label="Cowbell" aria-keyshortcuts="U">
+          <svg aria-hidden="true" class="drum-machine__item-glyph" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+            <path id="glow" fill-rule="nonzero" d="M19.8768944,12 L18.8768944,8 L13.1231056,8 L12.1231056,12 L19.8768944,12 Z M20.8768944,16 L11.1231056,16 L9.12310563,24 L22.8768944,24 L20.8768944,16 Z M22,4 L28,28 L4,28 L10,4 L22,4 Z"/>
+          </svg>
+          <span class="drum-machine__item-key" id="key_cowbell">U</span>
+        </button>
+      </div>
+    </section>
 
-    <div class="content">
-
-  <section>
-  <section class="drum-machine__section">
-<!--   <div class="helper-text mobile-hide">
-    <h2 class="">Press keys, sound on.</h2>
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-  <path d="M1,7 L1,9 L3,9 L3,7 L1,7 Z M0,6 L4,6 L4,10 L0,10 L0,6 Z M7,7 L7,9 L9,9 L9,7 L7,7 Z M6,6 L10,6 L10,10 L6,10 L6,6 Z M13,7 L13,9 L15,9 L15,7 L13,7 Z M12,6 L16,6 L16,10 L12,10 L12,6 Z M4,1 L4,3 L6,3 L6,1 L4,1 Z M3,0 L7,0 L7,4 L3,4 L3,0 Z M2,13 L2,15 L14,15 L14,13 L2,13 Z M1,12 L15,12 L15,16 L1,16 L1,12 Z M10,1 L10,3 L12,3 L12,1 L10,1 Z M9,0 L13,0 L13,4 L9,4 L9,0 Z"/>
-</svg>
-
-  </div> -->
-  <div class="drum-machine__wrapper">
-    <div class="drum-machine__item drum-machine__item--kick">
-      <svg class="drum-machine__item-glyph" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <path d="M18,17.4648712 L18,21.747965 C21.4504544,20.8598794 24,17.7276789 24,14 C24,9.581722 20.418278,6 16,6 C11.581722,6 8,9.581722 8,14 C8,17.7276789 10.5495456,20.8598794 14,21.747965 L14,17.4648712 C12.8043973,16.7732524 12,15.4805647 12,14 C12,11.790861 13.790861,10 16,10 C18.209139,10 20,11.790861 20,14 C20,15.4805647 19.1956027,16.7732524 18,17.4648712 Z M14,25.8340831 C8.32457332,24.8819269 4,19.9459926 4,14 C4,7.372583 9.372583,2 16,2 C22.627417,2 28,7.372583 28,14 C28,19.9459926 23.6754267,24.8819269 18,25.8340831 L18,30 L14,30 L14,25.8340831 Z"/>
-</svg>
-
-      <div class="drum-machine__item-key" id="key_kick">Q</div>
+    <div class="article-body">
+      <p>Exploring human-robot interaction. Previously, I designed products such as <a href="https://openai.com/">ChatGPT</a>, <a href="https://lfe.org/">Family</a>, <a href="https://www.messenger.com/">Messenger</a>, <a href="https://www.twitch.tv/">Twitch</a>, and <a href="https://twitter.com/">Twitter</a>. Find me <a href="https://www.twitter.com/ikeadrift/" aria-label="there (@ikeadrift on Twitter)">there</a>, on <a href="https://www.are.na/benjamin-zweig">Are.na</a>, or by <a href="mailto:benjamin@ikeadrift.com">email</a>. And remember: there's <a href="/files/baldwin-creative-process.pdf">nothing stable under heaven</a>.</p>
+      <p class="signature">© Benjamin Zweig <time>2026</time></p>
     </div>
-    <div class="drum-machine__item drum-machine__item--snare">
-      <svg class="drum-machine__item-glyph" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <path d="M24,14.6303214 C21.8636441,15.524628 19.0484987,16 16,16 C12.9515013,16 10.1363559,15.524628 8,14.6303214 L8,22 C8,22.0382393 8.48478296,22.4967015 9.67171354,22.9714737 C11.2829496,23.6159682 13.5528327,24 16,24 C18.4471673,24 20.7170504,23.6159682 22.3282865,22.9714737 C23.515217,22.4967015 24,22.0382393 24,22 L24,14.6303214 Z M28,10 L28,22 C28,25.8145602 22.5364006,28 16,28 C9.46359943,28 4,25.8145602 4,22 L4,10 C4,6.18543977 9.46359943,4 16,4 C22.5364006,4 28,6.18543977 28,10 Z M16,12 C18.4471673,12 20.7170504,11.6159682 22.3282865,10.9714737 C23.515217,10.4967015 24,10.0382393 24,10 C24,9.96176075 23.515217,9.50329849 22.3282865,9.02852626 C20.7170504,8.38403184 18.4471673,8 16,8 C13.5528327,8 11.2829496,8.38403184 9.67171354,9.02852626 C8.48478296,9.50329849 8,9.96176075 8,10 C8,10.0382393 8.48478296,10.4967015 9.67171354,10.9714737 C11.2829496,11.6159682 13.5528327,12 16,12 Z"/>
-</svg>
-
-      <div class="drum-machine__item-key" id="key_snare">W</div>
-    </div>
-    <div class="drum-machine__item drum-machine__item--clap">
-      <svg class="drum-machine__item-glyph" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <path d="M8,16 L4,4 L16,8 L28,4 L24,16 L28,28 L16,24 L4,28 L8,16 Z M12.2163702,16 L10.3245553,21.6754447 L16,19.7836298 L21.6754447,21.6754447 L19.7836298,16 L21.6754447,10.3245553 L16,12.2163702 L10.3245553,10.3245553 L12.2163702,16 Z"/>
-</svg>
-
-      <div class="drum-machine__item-key" id="key_clap">E</div>
-    </div>
-    <div class="drum-machine__item drum-machine__item--closed">
-      <svg class="drum-machine__item-glyph" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <path d="M14,19.9517457 C7.21912647,19.6184665 2,17.5654499 2,14 C2,10.4345501 7.21912647,8.38153354 14,8.04825431 L14,4 L18,4 L18,8.04825431 C24.7808735,8.38153354 30,10.4345501 30,14 C30,17.5654499 24.7808735,19.6184665 18,19.9517457 L18,28 L14,28 L14,19.9517457 Z M14,12.0587396 C11.7527401,12.192216 9.7108903,12.5477008 8.14717416,13.0689395 C7.26842545,13.3618557 6.59965908,13.6897608 6.19869512,14 C6.59965908,14.3102392 7.26842545,14.6381443 8.14717416,14.9310605 C10.1643036,15.603437 12.9770443,16 16,16 C19.0229557,16 21.8356964,15.603437 23.8528258,14.9310605 C24.7315746,14.6381443 25.4003409,14.3102392 25.8013049,14 C25.4003409,13.6897608 24.7315746,13.3618557 23.8528258,13.0689395 C22.2891097,12.5477008 20.2472599,12.192216 18,12.0587396 L18,14 L14,14 L14,12.0587396 Z"/>
-</svg>
-
-      <div class="drum-machine__item-key" id="key_closed">R</div>
-    </div>
-    <div class="drum-machine__item drum-machine__item--open">
-      <svg class="drum-machine__item-glyph" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <path fill-rule="evenodd" d="M14,23.9517457 C7.21912647,23.6184665 2,21.5654499 2,18 C2,16.8365578 2.55572351,15.8341569 3.54009513,15 C2.55572351,14.1658431 2,13.1634422 2,12 C2,8.43455014 7.21912647,6.38153354 14,6.04825431 L14,4 L18,4 L18,6.04825431 C24.7808735,6.38153354 30,8.43455014 30,12 C30,13.1634422 29.4442765,14.1658431 28.4599049,15 C29.4442765,15.8341569 30,16.8365578 30,18 C30,21.5654499 24.7808735,23.6184665 18,23.9517457 L18,28 L14,28 L14,23.9517457 Z M14,10.0587396 C11.7527401,10.192216 9.7108903,10.5477008 8.14717416,11.0689395 C7.26842545,11.3618557 6.59965908,11.6897608 6.19869512,12 C6.59965908,12.3102392 7.26842545,12.6381443 8.14717416,12.9310605 C10.1643036,13.603437 12.9770443,14 16,14 C19.0229557,14 21.8356964,13.603437 23.8528258,12.9310605 C24.7315746,12.6381443 25.4003409,12.3102392 25.8013049,12 C25.4003409,11.6897608 24.7315746,11.3618557 23.8528258,11.0689395 C22.2891097,10.5477008 20.2472599,10.192216 18,10.0587396 L18,12 L14,12 L14,10.0587396 Z M8.05324573,17.1006542 C7.22070139,17.3854022 6.58524873,17.7009106 6.19869512,18 C6.59965908,18.3102392 7.26842545,18.6381443 8.14717416,18.9310605 C10.1643036,19.603437 12.9770443,20 16,20 C19.0229557,20 21.8356964,19.603437 23.8528258,18.9310605 C24.7315746,18.6381443 25.4003409,18.3102392 25.8013049,18 C25.4147513,17.7009106 24.7792986,17.3854022 23.9467543,17.1006542 C21.6886126,17.6951493 18.9502684,18 16,18 C13.0497316,18 10.3113874,17.6951493 8.05324573,17.1006542 Z"/>
-</svg>
-
-      <div class="drum-machine__item-key" id="key_open">T</div>
-    </div>
-    <div class="drum-machine__item drum-machine__item--cymbal">
-      <svg class="drum-machine__item-glyph" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <path d="M18,11.1715729 L24.5857864,4.58578644 L27.4142136,7.41421356 L20.8284271,14 L26,14 L26,18 L20.8284271,18 L27.4142136,24.5857864 L24.5857864,27.4142136 L18,20.8284271 L18,26 L14,26 L14,20.8284271 L7.41421356,27.4142136 L4.58578644,24.5857864 L11.1715729,18 L6,18 L6,14 L11.1715729,14 L4.58578644,7.41421356 L7.41421356,4.58578644 L14,11.1715729 L14,6 L18,6 L18,11.1715729 Z M14,14 L14,18 L18,18 L18,14 L14,14 Z"/>
-</svg>
-
-      <div class="drum-machine__item-key" id="key_cymbal">Y</div>
-    </div>
-    <div class="drum-machine__item drum-machine__item--cowbell mobile-hide hidden">
-      <svg class="drum-machine__item-glyph" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <path id="glow" fill-rule="nonzero" d="M19.8768944,12 L18.8768944,8 L13.1231056,8 L12.1231056,12 L19.8768944,12 Z M20.8768944,16 L11.1231056,16 L9.12310563,24 L22.8768944,24 L20.8768944,16 Z M22,4 L28,28 L4,28 L10,4 L22,4 Z"/>
-</svg>
-
-      <div class="drum-machine__item-key" id="key_cowbell">U</div>
-    </div>
-    <script src="scripts/howler.core.min.js"></script>
-    <script>
-
-      var instruments = ['kick', 'snare', 'clap', 'open', 'closed', 'cymbal', 'cowbell'];
-      var sounds = {};
-      instruments.forEach(instrument => {
-        sounds[instrument] = new Howl({src: ['sounds/' + instrument + '.wav']})
-      });
-
-      function mouseHandler(inputSound) {
-        inputSound.querySelector(".drum-machine__item-key").classList.remove('sound-played');
-        inputSound.querySelector(".drum-machine__item-glyph").classList.remove('sound-played-glyph');
-        setTimeout(function(){
-          inputSound.querySelector(".drum-machine__item-key").classList.add('sound-played');
-          inputSound.querySelector(".drum-machine__item-glyph").classList.add('sound-played-glyph');
-        }, 0.5);
-      }
-
-      instruments.forEach(instrument => {
-        var domElement = document.querySelector(".drum-machine__item--" + instrument);
-        domElement.ontouchstart = e => {
-          sounds[instrument].play();
-          domElement.classList.add('drum-machine__item--touched');
-        };
-
-        domElement.ontouchend = e => {
-          e.preventDefault();
-          domElement.classList.remove('drum-machine__item--touched');
-        };
-
-        document.querySelector(".drum-machine__item--" + instrument).ontouchstart = function() {
-          sounds[instrument].play();
-          domElement.classList.add('drum-machine__item--touched');
-          event.preventDefault();
-        };
-
-        document.querySelector(".drum-machine__item--" + instrument).onmousedown = function() {
-          mouseHandler(this);
-          sounds[instrument].play();
-        };
-      })
-      
-      document.querySelector(".drum-machine__section").ontouchend = function() {
-        event.preventDefault();
-      };
-
-      document.onkeydown = function (e) {
-        e = e || window.event;
-        if (e.repeat) { return }
-        //clearTimeout(helperTimer);
-        // document.querySelector('.helper-text').classList.remove('helper-text--animated');
-        function keyHandler(inputSound) {
-          // inputSound.classList.remove('sound-played');
-          inputSound.querySelector(".drum-machine__item-key").classList.remove('key-pressed-hold');
-          inputSound.querySelector(".drum-machine__item-glyph").classList.remove('sound-played-glyph');
-          setTimeout(function(){
-            // inputSound.classList.add('sound-played');
-            inputSound.querySelector(".drum-machine__item-key").classList.add('key-pressed-hold');
-            inputSound.querySelector(".drum-machine__item-glyph").classList.add('sound-played-glyph');
-          }, 0.5);
-        }
-
-        // A
-        if(e.keyCode == "81"){
-          sounds['kick'].play();
-          keyHandler(document.getElementsByClassName("drum-machine__item--kick")[0]);
-        }
-        // S
-        if(e.keyCode == "87"){
-          sounds['snare'].play();
-          //keyHandler(key_snare);
-          keyHandler(document.getElementsByClassName("drum-machine__item--snare")[0]);
-        }
-        // D
-        if(e.keyCode == "69"){
-          sounds['clap'].play();
-          //keyHandler(key_clap);
-          keyHandler(document.getElementsByClassName("drum-machine__item--clap")[0]);
-        }
-        // F
-        if(e.keyCode == "82"){
-          sounds['closed'].play();
-          // keyHandler(key_closed);
-          keyHandler(document.getElementsByClassName("drum-machine__item--closed")[0]);
-        }
-        // G
-        if(e.keyCode == "84"){
-          sounds['open'].play();
-          // keyHandler(key_open);
-          keyHandler(document.getElementsByClassName("drum-machine__item--open")[0]);
-        }
-        // H
-        if(e.keyCode == "89"){
-          sounds['cymbal'].play();
-          // keyHandler(key_cymbal);
-          keyHandler(document.getElementsByClassName("drum-machine__item--cymbal")[0]);
-        }
-        // J
-        if(e.keyCode == "85"){
-          document.querySelector(".drum-machine__item--cowbell").classList.remove('hidden');
-          //document.querySelector(".drum-machine__item--cowbell").classList.add("drum-intro");
-          sounds['cowbell'].play();
-          // keyHandler(key_cowbell);
-          keyHandler(document.getElementsByClassName("drum-machine__item--cowbell")[0]);
-        }
-      };
-
-      document.onkeyup = function (e) {
-        e = e || window.event;
-        //clearTimeout(helperTimer);
-        // document.querySelector('.helper-text').classList.remove('helper-text--animated');
-        function keyHandler(inputSound) {
-          // inputSound.classList.remove('sound-played');
-          inputSound.querySelector(".drum-machine__item-key").classList.remove('key-pressed-hold');
-        }
-
-        // A
-        if(e.keyCode == "81"){
-          keyHandler(document.getElementsByClassName("drum-machine__item--kick")[0]);
-        }
-        // S
-        if(e.keyCode == "87"){
-          keyHandler(document.getElementsByClassName("drum-machine__item--snare")[0]);
-        }
-        // D
-        if(e.keyCode == "69"){
-          keyHandler(document.getElementsByClassName("drum-machine__item--clap")[0]);
-        }
-        // F
-        if(e.keyCode == "82"){
-          keyHandler(document.getElementsByClassName("drum-machine__item--closed")[0]);
-        }
-        // G
-        if(e.keyCode == "84"){
-          keyHandler(document.getElementsByClassName("drum-machine__item--open")[0]);
-        }
-        // H
-        if(e.keyCode == "89"){
-          keyHandler(document.getElementsByClassName("drum-machine__item--cymbal")[0]);
-        }
-        // J
-        if(e.keyCode == "85"){
-          keyHandler(document.getElementsByClassName("drum-machine__item--cowbell")[0]);
-        }
-      };
-
-      var urlParams = new URLSearchParams(window.location.search);
-      var drums = document.getElementsByClassName("drum-machine__item");
-
-
-      if (!urlParams.has('back')) {
-        var helperTimer = setTimeout( function() {
-          // document.querySelector('.helper-text').classList.add('helper-text--animated');
-        }, 2275);
-        for (var i = 0; i < drums.length - 1; i++) {
-          let j = i;
-          drums[j].style.opacity = 0;
-          if (j == 5) {
-            drums[j].classList.add("drum-intro-2");
-          } else {
-            drums[j].classList.add("drum-intro");
-          }
-        }
-
-        setTimeout( function() {
-          for (var i = 0; i < drums.length; i++) {
-            let j = i;
-            drums[j].style.opacity = 1;
-            drums[j].classList.remove("drum-intro");
-            if (j==5) {
-              setTimeout( function() {
-                drums[j].classList.remove("drum-intro-2");
-              }, 210);
-            }
-          }
-        }, 351+(72*(drums.length+1)));
-      }
-
-      // ((((2**((i+2)*.4))/3)-.3333333)*400)+300)
-    </script>
-    <!-- <script>
-      document.addEventListener("DOMContentLoaded", function() {
-        
-    var today = new Date();
-    var hour = today.getHours();
-    var greeting;
-
-    if (hour >= 5 && hour < 12) {
-        greeting = "Morning.";
-    } else if (hour >= 12 && hour < 18) {
-        greeting = "Afternoon.";
-    } else {
-        greeting = "Evening.";
-    }
-
-    document.getElementById("greeting").innerText = greeting;
-});
-
-    </script> -->
   </div>
-</section>
-</section>
 
-<section class="article-body">
-  <!-- <h2 style="margin-bottom: 0.5rem">Benjamin Zweig</h2> -->
-  <!-- <p id="greeting">Hello.</p> -->
-  <p>Previously of <a href="https://openai.com">OpenAI</a>, <a id="LFE" href="https://lfe.org/">LFE</a>, <a id="Airtable" href="https://www.airtable.com/">Airtable</a>, <a href="https://www.messenger.com/">Messenger</a>, and <a href="https://www.twitch.tv/">Twitch</a>.
-  
-  You can reach me on <a href="https://www.are.na/benjamin-zweig">Are.na</a> and <a href="https://www.twitter.com/ikeadrift/">Twitter</a>, or at <a href="mailto:benjamin@ikeadrift.com" target="_blank">benjamin@ikeadrift.com</a>. Dance to the beat of your own drum, and remember—there's <a href="https://openspaceofdemocracy.files.wordpress.com/2017/01/baldwin-creative-process.pdf">nothing stable</a> under heaven.</p>
-  <p style="color: #9EA1A9;">– benjamin</p>
-</section>
-
-</div>
-
+  <section class="album" aria-label="Promises">
+      <div class="photos spaced" data-looser>
+        <button type="button" aria-haspopup="dialog" aria-label="Persimmons on dark branches against a deep blue sky" style="--preview:linear-gradient(#625e73,#516a93,#5d6c8a)">
+          <span class="peek"><img width="600" height="800" alt="Persimmons on dark branches against a deep blue sky" decoding="async" loading="eager"
+               src="photos/28357798-400.jpg"
+               srcset="photos/28357798-400.jpg 300w, photos/28357798-800.jpg 600w, photos/28357798-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(73.333vw - 1.33px)" data-large="photos/28357798-1200.jpg"></span>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Pink and blue light through a textured glass window" style="--preview:linear-gradient(#a397a9,#8f99aa,#9fa09c)">
+          <span class="peek"><img width="600" height="800" alt="Pink and blue light through a textured glass window" decoding="async" loading="eager"
+               src="photos/28346389-400.jpg"
+               srcset="photos/28346389-400.jpg 300w, photos/28346389-800.jpg 600w, photos/28346389-1200.jpg 900w"
+               sizes="(min-width: 158em) 585.0px, (min-width: 120em) calc(25.0vw - 45.0px), (min-width: 66em) 440.0px, (min-width: 60em) calc(46.875vw - 58.0px), (min-width: 46em) calc(46.875vw - 62.0px), (min-width: 36em) calc(34.0vw + 36.0px), (min-width: 22em) calc(58.333vw - 44.0px), calc(66.667vw - 2.67px)" data-large="photos/28346389-1200.jpg"></span>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Sunlight shining through orange construction mesh" style="--preview:linear-gradient(#94572f,#9b562f,#875332)">
+          <template><img width="600" height="800" alt="Sunlight shining through orange construction mesh" decoding="async" loading="lazy"
+               src="photos/42405958-400.jpg"
+               srcset="photos/42405958-400.jpg 300w, photos/42405958-800.jpg 600w, photos/42405958-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(66.667vw - 2.67px)" data-large="photos/42405958-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/42405958-400.jpg" alt="Sunlight shining through orange construction mesh"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Two white doves on the edge of a stone fountain" style="--preview:linear-gradient(#8e877d,#bab9ae,#978f79)">
+          <template><img width="600" height="800" alt="Two white doves on the edge of a stone fountain" decoding="async" loading="lazy"
+               src="photos/40839414-400.jpg"
+               srcset="photos/40839414-400.jpg 300w, photos/40839414-800.jpg 600w, photos/40839414-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(50.0vw - 40.0px), calc(73.333vw - 1.33px)" data-large="photos/40839414-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/40839414-400.jpg" alt="Two white doves on the edge of a stone fountain"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Loops of wire against a blue sky" style="--preview:linear-gradient(#7798c6,#7b9bc7,#85a7d5)">
+          <template><img width="600" height="800" alt="Loops of wire against a blue sky" decoding="async" loading="lazy"
+               src="photos/31872220-400.jpg"
+               srcset="photos/31872220-400.jpg 300w, photos/31872220-800.jpg 600w, photos/31872220-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(50.0vw - 40.0px), calc(80.0vw - 0.0px)" data-large="photos/31872220-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/31872220-400.jpg" alt="Loops of wire against a blue sky"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A scooter mirror reflecting a blue sky and a red wall" style="--preview:linear-gradient(#ba6361,#797685,#6c6167)">
+          <template><img width="600" height="800" alt="A scooter mirror reflecting a blue sky and a red wall" decoding="async" loading="lazy"
+               src="photos/28357718-400.jpg"
+               srcset="photos/28357718-400.jpg 300w, photos/28357718-800.jpg 600w, photos/28357718-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(66.667vw - 2.67px)" data-large="photos/28357718-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28357718-400.jpg" alt="A scooter mirror reflecting a blue sky and a red wall"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A lone white chair in front of a chain-link gate" style="--preview:linear-gradient(#6b6f6e,#737879,#a7aeb2)">
+          <template><img width="600" height="800" alt="A lone white chair in front of a chain-link gate" decoding="async" loading="lazy"
+               src="photos/28356873-400.jpg"
+               srcset="photos/28356873-400.jpg 300w, photos/28356873-800.jpg 600w, photos/28356873-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(66.667vw - 48.0px), calc(73.333vw - 1.33px)" data-large="photos/28356873-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28356873-400.jpg" alt="A lone white chair in front of a chain-link gate"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Purple flowers surrounding a patch of paving" style="--preview:linear-gradient(#a77c94,#ab8b92,#ae7c9e)">
+          <template><img width="600" height="800" alt="Purple flowers surrounding a patch of paving" decoding="async" loading="lazy"
+               src="photos/38943167-400.jpg"
+               srcset="photos/38943167-400.jpg 300w, photos/38943167-800.jpg 600w, photos/38943167-1200.jpg 900w"
+               sizes="(min-width: 158em) 482.5px, (min-width: 120em) calc(20.833vw - 42.5px), (min-width: 66em) 363.3px, (min-width: 60em) calc(39.062vw - 51.67px), (min-width: 46em) calc(39.062vw - 56.33px), (min-width: 36em) calc(28.333vw + 26.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(66.667vw - 2.67px)" data-large="photos/38943167-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/38943167-400.jpg" alt="Purple flowers surrounding a patch of paving"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Curved white balconies bisected by a blue rail" style="--preview:linear-gradient(#b4bac0,#99a4af,#b0b4b8)">
+          <template><img width="600" height="800" alt="Curved white balconies bisected by a blue rail" decoding="async" loading="lazy"
+               src="photos/38940559-400.jpg"
+               srcset="photos/38940559-400.jpg 300w, photos/38940559-800.jpg 600w, photos/38940559-1200.jpg 900w"
+               sizes="(min-width: 158em) 482.5px, (min-width: 120em) calc(20.833vw - 42.5px), (min-width: 66em) 363.3px, (min-width: 60em) calc(39.062vw - 51.67px), (min-width: 46em) calc(39.062vw - 56.33px), (min-width: 36em) calc(28.333vw + 26.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(66.667vw - 2.67px)" data-large="photos/38940559-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/38940559-400.jpg" alt="Curved white balconies bisected by a blue rail"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A small car parked in the shade of a yellow and white building" style="--preview:linear-gradient(#ab9083,#aeacae,#9c9185)">
+          <template><img width="600" height="800" alt="A small car parked in the shade of a yellow and white building" decoding="async" loading="lazy"
+               src="photos/40839500-400.jpg"
+               srcset="photos/40839500-400.jpg 300w, photos/40839500-800.jpg 600w, photos/40839500-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(75.0vw - 52.0px), calc(73.333vw - 1.33px)" data-large="photos/40839500-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/40839500-400.jpg" alt="A small car parked in the shade of a yellow and white building"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Two ducks making ripples in the water" style="--preview:linear-gradient(#90a9c0,#788b9d,#6d8396)">
+          <template><img width="600" height="800" alt="Two ducks making ripples in the water" decoding="async" loading="lazy"
+               src="photos/28356915-400.jpg"
+               srcset="photos/28356915-400.jpg 300w, photos/28356915-800.jpg 600w, photos/28356915-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(58.333vw - 44.0px), calc(80.0vw - 0.0px)" data-large="photos/28356915-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28356915-400.jpg" alt="Two ducks making ripples in the water"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Green baskets full of red berries" style="--preview:linear-gradient(#706c66,#6f5f5d,#6a615e)">
+          <template><img width="600" height="800" alt="Green baskets full of red berries" decoding="async" loading="lazy"
+               src="photos/37816676-400.jpg"
+               srcset="photos/37816676-400.jpg 300w, photos/37816676-800.jpg 600w, photos/37816676-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(66.667vw - 2.67px)" data-large="photos/37816676-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/37816676-400.jpg" alt="Green baskets full of red berries"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A smiling red inflatable figure leaning out from a storefront" style="--preview:linear-gradient(#91767c,#955b69,#7f6070)">
+          <template><img width="600" height="800" alt="A smiling red inflatable figure leaning out from a storefront" decoding="async" loading="lazy"
+               src="photos/28357409-400.jpg"
+               srcset="photos/28357409-400.jpg 300w, photos/28357409-800.jpg 600w, photos/28357409-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(66.667vw - 2.67px)" data-large="photos/28357409-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28357409-400.jpg" alt="A smiling red inflatable figure leaning out from a storefront"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Light filtering through a rippled translucent surface" style="--preview:linear-gradient(#a5afb4,#929ea7,#7e8b95)">
+          <template><img width="600" height="800" alt="Light filtering through a rippled translucent surface" decoding="async" loading="lazy"
+               src="photos/31872638-400.jpg"
+               srcset="photos/31872638-400.jpg 300w, photos/31872638-800.jpg 600w, photos/31872638-1200.jpg 900w"
+               sizes="(min-width: 158em) 482.5px, (min-width: 120em) calc(20.833vw - 42.5px), (min-width: 66em) 363.3px, (min-width: 60em) calc(39.062vw - 51.67px), (min-width: 46em) calc(39.062vw - 56.33px), (min-width: 36em) calc(28.333vw + 26.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(73.333vw - 1.33px)" data-large="photos/31872638-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/31872638-400.jpg" alt="Light filtering through a rippled translucent surface"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Ochre pebbled facade around an arched window" style="--preview:linear-gradient(#9c917f,#b5a18e,#a58a72)">
+          <template><img width="600" height="800" alt="Ochre pebbled facade around an arched window" decoding="async" loading="lazy"
+               src="photos/28357726-400.jpg"
+               srcset="photos/28357726-400.jpg 300w, photos/28357726-800.jpg 600w, photos/28357726-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(73.333vw - 1.33px)" data-large="photos/28357726-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28357726-400.jpg" alt="Ochre pebbled facade around an arched window"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Green net tied to a concrete wall with white cord" style="--preview:linear-gradient(#a2a9b4,#92a4a8,#6b9c91)">
+          <template><img width="600" height="800" alt="Green net tied to a concrete wall with white cord" decoding="async" loading="lazy"
+               src="photos/28318508-400.jpg"
+               srcset="photos/28318508-400.jpg 300w, photos/28318508-800.jpg 600w, photos/28318508-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(50.0vw - 40.0px), calc(66.667vw - 2.67px)" data-large="photos/28318508-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28318508-400.jpg" alt="Green net tied to a concrete wall with white cord"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Red and white caution tape stretched across a passage" style="--preview:linear-gradient(#a28d71,#a19283,#a4918d)">
+          <template><img width="600" height="800" alt="Red and white caution tape stretched across a passage" decoding="async" loading="lazy"
+               src="photos/40839438-400.jpg"
+               srcset="photos/40839438-400.jpg 300w, photos/40839438-800.jpg 600w, photos/40839438-1200.jpg 900w"
+               sizes="(min-width: 158em) 482.5px, (min-width: 120em) calc(20.833vw - 42.5px), (min-width: 66em) 363.3px, (min-width: 60em) calc(39.062vw - 51.67px), (min-width: 46em) calc(39.062vw - 56.33px), (min-width: 36em) calc(28.333vw + 26.0px), (min-width: 22em) calc(66.667vw - 48.0px), calc(66.667vw - 2.67px)" data-large="photos/40839438-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/40839438-400.jpg" alt="Red and white caution tape stretched across a passage"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Reflections of clouds and trees in a puddle" style="--preview:linear-gradient(#999da3,#76859b,#6b7d95)">
+          <template><img width="600" height="800" alt="Reflections of clouds and trees in a puddle" decoding="async" loading="lazy"
+               src="photos/28358246-400.jpg"
+               srcset="photos/28358246-400.jpg 300w, photos/28358246-800.jpg 600w, photos/28358246-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(50.0vw - 40.0px), calc(80.0vw - 0.0px)" data-large="photos/28358246-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28358246-400.jpg" alt="Reflections of clouds and trees in a puddle"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="An open plastic bag of purple sea urchins on wet rock" style="--preview:linear-gradient(#757374,#8b888a,#8f908d)">
+          <template><img width="600" height="800" alt="An open plastic bag of purple sea urchins on wet rock" decoding="async" loading="lazy"
+               src="photos/32275073-400.jpg"
+               srcset="photos/32275073-400.jpg 300w, photos/32275073-800.jpg 600w, photos/32275073-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(50.0vw - 40.0px), calc(73.333vw - 1.33px)" data-large="photos/32275073-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/32275073-400.jpg" alt="An open plastic bag of purple sea urchins on wet rock"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A hanging streetlight silhouetted against a tree at dusk" style="--preview:linear-gradient(#86a6c2,#929d9d,#625d55)">
+          <template><img width="600" height="800" alt="A hanging streetlight silhouetted against a tree at dusk" decoding="async" loading="lazy"
+               src="photos/38940389-400.jpg"
+               srcset="photos/38940389-400.jpg 300w, photos/38940389-800.jpg 600w, photos/38940389-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(50.0vw - 40.0px), calc(66.667vw - 2.67px)" data-large="photos/38940389-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/38940389-400.jpg" alt="A hanging streetlight silhouetted against a tree at dusk"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Glasses upside down on a shelf lit orange" style="--preview:linear-gradient(#c06c28,#a0672b,#524639)">
+          <template><img width="600" height="800" alt="Glasses upside down on a shelf lit orange" decoding="async" loading="lazy"
+               src="photos/28357803-400.jpg"
+               srcset="photos/28357803-400.jpg 300w, photos/28357803-800.jpg 600w, photos/28357803-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(66.667vw - 2.67px)" data-large="photos/28357803-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28357803-400.jpg" alt="Glasses upside down on a shelf lit orange"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Sunlit broken windowpanes above a dark fence" style="--preview:linear-gradient(#bdc4c7,#8d8e8c,#5e6061)">
+          <template><img width="600" height="800" alt="Sunlit broken windowpanes above a dark fence" decoding="async" loading="lazy"
+               src="photos/28357141-400.jpg"
+               srcset="photos/28357141-400.jpg 300w, photos/28357141-800.jpg 600w, photos/28357141-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(66.667vw - 48.0px), calc(73.333vw - 1.33px)" data-large="photos/28357141-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28357141-400.jpg" alt="Sunlit broken windowpanes above a dark fence"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Orange and green plastic chairs on the sidewalk" style="--preview:linear-gradient(#9d8b8a,#81736a,#888577)">
+          <template><img width="600" height="800" alt="Orange and green plastic chairs on the sidewalk" decoding="async" loading="lazy"
+               src="photos/28317179-400.jpg"
+               srcset="photos/28317179-400.jpg 300w, photos/28317179-800.jpg 600w, photos/28317179-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(80.0vw - 0.0px)" data-large="photos/28317179-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28317179-400.jpg" alt="Orange and green plastic chairs on the sidewalk"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Black birds lined up on a green hill" style="--preview:linear-gradient(#cfdce6,#8c997d,#697a55)">
+          <template><img width="600" height="800" alt="Black birds lined up on a green hill" decoding="async" loading="lazy"
+               src="photos/28356710-400.jpg"
+               srcset="photos/28356710-400.jpg 300w, photos/28356710-800.jpg 600w, photos/28356710-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(66.667vw - 2.67px)" data-large="photos/28356710-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28356710-400.jpg" alt="Black birds lined up on a green hill"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A small bouquet on a wet tiled floor" style="--preview:linear-gradient(#8d7f78,#a08979,#bda28d)">
+          <template><img width="600" height="800" alt="A small bouquet on a wet tiled floor" decoding="async" loading="lazy"
+               src="photos/28357092-400.jpg"
+               srcset="photos/28357092-400.jpg 300w, photos/28357092-800.jpg 600w, photos/28357092-1200.jpg 900w"
+               sizes="(min-width: 158em) 585.0px, (min-width: 120em) calc(25.0vw - 45.0px), (min-width: 66em) 440.0px, (min-width: 60em) calc(46.875vw - 58.0px), (min-width: 46em) calc(46.875vw - 62.0px), (min-width: 36em) calc(34.0vw + 36.0px), (min-width: 22em) calc(75.0vw - 52.0px), calc(73.333vw - 1.33px)" data-large="photos/28357092-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28357092-400.jpg" alt="A small bouquet on a wet tiled floor"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A wash of pink and orange in the sky over a road" style="--preview:linear-gradient(#a6aff5,#ce999b,#8e7761)">
+          <template><img width="600" height="800" alt="A wash of pink and orange in the sky over a road" decoding="async" loading="lazy"
+               src="photos/28344699-400.jpg"
+               srcset="photos/28344699-400.jpg 300w, photos/28344699-800.jpg 600w, photos/28344699-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(50.0vw - 40.0px), calc(66.667vw - 2.67px)" data-large="photos/28344699-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28344699-400.jpg" alt="A wash of pink and orange in the sky over a road"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A yellow circular number plate seen between steel rods" style="--preview:linear-gradient(#baac94,#ac9060,#897965)">
+          <template><img width="600" height="800" alt="A yellow circular number plate seen between steel rods" decoding="async" loading="lazy"
+               src="photos/28528214-400.jpg"
+               srcset="photos/28528214-400.jpg 300w, photos/28528214-800.jpg 600w, photos/28528214-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(50.0vw - 40.0px), calc(66.667vw - 2.67px)" data-large="photos/28528214-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28528214-400.jpg" alt="A yellow circular number plate seen between steel rods"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A person looking out to sea above a concrete beach wall" style="--preview:linear-gradient(#bac6d0,#8d8983,#a19a91)">
+          <template><img width="600" height="800" alt="A person looking out to sea above a concrete beach wall" decoding="async" loading="lazy"
+               src="photos/28356718-400.jpg"
+               srcset="photos/28356718-400.jpg 300w, photos/28356718-800.jpg 600w, photos/28356718-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(50.0vw - 40.0px), calc(73.333vw - 1.33px)" data-large="photos/28356718-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28356718-400.jpg" alt="A person looking out to sea above a concrete beach wall"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Warm light behind the bars of a white gate" style="--preview:linear-gradient(#7c838c,#7b6b5e,#bac2cc)">
+          <template><img width="600" height="800" alt="Warm light behind the bars of a white gate" decoding="async" loading="lazy"
+               src="photos/28358212-400.jpg"
+               srcset="photos/28358212-400.jpg 300w, photos/28358212-800.jpg 600w, photos/28358212-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(80.0vw - 0.0px)" data-large="photos/28358212-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28358212-400.jpg" alt="Warm light behind the bars of a white gate"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A small plant casting shadows on a textured wall" style="--preview:linear-gradient(#928269,#a59376,#9c8b6e)">
+          <template><img width="600" height="800" alt="A small plant casting shadows on a textured wall" decoding="async" loading="lazy"
+               src="photos/40839413-400.jpg"
+               srcset="photos/40839413-400.jpg 300w, photos/40839413-800.jpg 600w, photos/40839413-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(75.0vw - 52.0px), calc(66.667vw - 2.67px)" data-large="photos/40839413-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/40839413-400.jpg" alt="A small plant casting shadows on a textured wall"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A dark round hole in concrete marked with red paint" style="--preview:linear-gradient(#b6afaf,#b2b5b4,#babdbc)">
+          <template><img width="600" height="800" alt="A dark round hole in concrete marked with red paint" decoding="async" loading="lazy"
+               src="photos/28356653-400.jpg"
+               srcset="photos/28356653-400.jpg 300w, photos/28356653-800.jpg 600w, photos/28356653-1200.jpg 900w"
+               sizes="(min-width: 158em) 585.0px, (min-width: 120em) calc(25.0vw - 45.0px), (min-width: 66em) 440.0px, (min-width: 60em) calc(46.875vw - 58.0px), (min-width: 46em) calc(46.875vw - 62.0px), (min-width: 36em) calc(34.0vw + 36.0px), (min-width: 22em) calc(58.333vw - 44.0px), calc(73.333vw - 1.33px)" data-large="photos/28356653-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28356653-400.jpg" alt="A dark round hole in concrete marked with red paint"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A bright pink ribbon tied on an escalator handrail" style="--preview:linear-gradient(#9b9089,#8a7674,#6c635b)">
+          <template><img width="600" height="800" alt="A bright pink ribbon tied on an escalator handrail" decoding="async" loading="lazy"
+               src="photos/33534545-400.jpg"
+               srcset="photos/33534545-400.jpg 300w, photos/33534545-800.jpg 600w, photos/33534545-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(66.667vw - 2.67px)" data-large="photos/33534545-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/33534545-400.jpg" alt="A bright pink ribbon tied on an escalator handrail"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Reflected light on a pair of lilac garage doors" style="--preview:linear-gradient(#9e9fab,#7e798c,#9c9e98)">
+          <template><img width="600" height="800" alt="Reflected light on a pair of lilac garage doors" decoding="async" loading="lazy"
+               src="photos/37816573-400.jpg"
+               srcset="photos/37816573-400.jpg 300w, photos/37816573-800.jpg 600w, photos/37816573-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(66.667vw - 2.67px)" data-large="photos/37816573-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/37816573-400.jpg" alt="Reflected light on a pair of lilac garage doors"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A dent in a sheet of pale metal" style="--preview:linear-gradient(#babcc0,#8f9498,#74797c)">
+          <template><img width="600" height="800" alt="A dent in a sheet of pale metal" decoding="async" loading="lazy"
+               src="photos/38919175-400.jpg"
+               srcset="photos/38919175-400.jpg 300w, photos/38919175-800.jpg 600w, photos/38919175-1200.jpg 900w"
+               sizes="(min-width: 158em) 482.5px, (min-width: 120em) calc(20.833vw - 42.5px), (min-width: 66em) 363.3px, (min-width: 60em) calc(39.062vw - 51.67px), (min-width: 46em) calc(39.062vw - 56.33px), (min-width: 36em) calc(28.333vw + 26.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(73.333vw - 1.33px)" data-large="photos/38919175-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/38919175-400.jpg" alt="A dent in a sheet of pale metal"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="An empty subway information display" style="--preview:linear-gradient(#9a8e77,#c4bba6,#bbad96)">
+          <template><img width="600" height="800" alt="An empty subway information display" decoding="async" loading="lazy"
+               src="photos/28357408-400.jpg"
+               srcset="photos/28357408-400.jpg 300w, photos/28357408-800.jpg 600w, photos/28357408-1200.jpg 900w"
+               sizes="(min-width: 158em) 482.5px, (min-width: 120em) calc(20.833vw - 42.5px), (min-width: 66em) 363.3px, (min-width: 60em) calc(39.062vw - 51.67px), (min-width: 46em) calc(39.062vw - 56.33px), (min-width: 36em) calc(28.333vw + 26.0px), (min-width: 22em) calc(66.667vw - 48.0px), calc(66.667vw - 2.67px)" data-large="photos/28357408-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28357408-400.jpg" alt="An empty subway information display"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A pug in a pink harness on the sidewalk" style="--preview:linear-gradient(#84969f,#95a0a8,#95a6b2)">
+          <template><img width="600" height="800" alt="A pug in a pink harness on the sidewalk" decoding="async" loading="lazy"
+               src="photos/28358085-400.jpg"
+               srcset="photos/28358085-400.jpg 300w, photos/28358085-800.jpg 600w, photos/28358085-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(80.0vw - 0.0px)" data-large="photos/28358085-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28358085-400.jpg" alt="A pug in a pink harness on the sidewalk"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Pink evening light over the frozen shore" style="--preview:linear-gradient(#cdc1bc,#af948c,#847e7e)">
+          <template><img width="600" height="800" alt="Pink evening light over the frozen shore" decoding="async" loading="lazy"
+               src="photos/28357264-400.jpg"
+               srcset="photos/28357264-400.jpg 300w, photos/28357264-800.jpg 600w, photos/28357264-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(50.0vw - 40.0px), calc(73.333vw - 1.33px)" data-large="photos/28357264-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28357264-400.jpg" alt="Pink evening light over the frozen shore"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Two orange conduits protruding from a block wall" style="--preview:linear-gradient(#b89e92,#b2968b,#b29a90)">
+          <template><img width="600" height="800" alt="Two orange conduits protruding from a block wall" decoding="async" loading="lazy"
+               src="photos/42295183-400.jpg"
+               srcset="photos/42295183-400.jpg 300w, photos/42295183-800.jpg 600w, photos/42295183-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(50.0vw - 40.0px), calc(66.667vw - 2.67px)" data-large="photos/42295183-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/42295183-400.jpg" alt="Two orange conduits protruding from a block wall"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Steel scaffolding with red markings" style="--preview:linear-gradient(#717c84,#7c848a,#797f83)">
+          <template><img width="600" height="800" alt="Steel scaffolding with red markings" decoding="async" loading="lazy"
+               src="photos/28356632-400.jpg"
+               srcset="photos/28356632-400.jpg 300w, photos/28356632-800.jpg 600w, photos/28356632-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(66.667vw - 2.67px)" data-large="photos/28356632-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28356632-400.jpg" alt="Steel scaffolding with red markings"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Torn remnants of posters on a grey wall" style="--preview:linear-gradient(#a09798,#a3a7ab,#9ca2a6)">
+          <template><img width="600" height="800" alt="Torn remnants of posters on a grey wall" decoding="async" loading="lazy"
+               src="photos/37816670-400.jpg"
+               srcset="photos/37816670-400.jpg 300w, photos/37816670-800.jpg 600w, photos/37816670-1200.jpg 900w"
+               sizes="(min-width: 158em) 482.5px, (min-width: 120em) calc(20.833vw - 42.5px), (min-width: 66em) 363.3px, (min-width: 60em) calc(39.062vw - 51.67px), (min-width: 46em) calc(39.062vw - 56.33px), (min-width: 36em) calc(28.333vw + 26.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(73.333vw - 1.33px)" data-large="photos/37816670-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/37816670-400.jpg" alt="Torn remnants of posters on a grey wall"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="Blue and white metal gates" style="--preview:linear-gradient(#85858c,#7a7f8d,#69738a)">
+          <template><img width="600" height="800" alt="Blue and white metal gates" decoding="async" loading="lazy"
+               src="photos/28346367-400.jpg"
+               srcset="photos/28346367-400.jpg 300w, photos/28346367-800.jpg 600w, photos/28346367-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(58.333vw - 44.0px), calc(66.667vw - 2.67px)" data-large="photos/28346367-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28346367-400.jpg" alt="Blue and white metal gates"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A ray of sunlight cutting through a dark interior" style="--preview:linear-gradient(#848680,#9fa19b,#858c89)">
+          <template><img width="600" height="800" alt="A ray of sunlight cutting through a dark interior" decoding="async" loading="lazy"
+               src="photos/28318759-400.jpg"
+               srcset="photos/28318759-400.jpg 300w, photos/28318759-800.jpg 600w, photos/28318759-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(75.0vw - 52.0px), calc(80.0vw - 0.0px)" data-large="photos/28318759-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28318759-400.jpg" alt="A ray of sunlight cutting through a dark interior"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A carpet of pink petals in dappled shade" style="--preview:linear-gradient(#866a7c,#997688,#856e7e)">
+          <template><img width="600" height="800" alt="A carpet of pink petals in dappled shade" decoding="async" loading="lazy"
+               src="photos/28318401-400.jpg"
+               srcset="photos/28318401-400.jpg 300w, photos/28318401-800.jpg 600w, photos/28318401-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(73.333vw - 1.33px)" data-large="photos/28318401-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28318401-400.jpg" alt="A carpet of pink petals in dappled shade"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A rusty farm gate under a clear sky" style="--preview:linear-gradient(#5fa3df,#af9d87,#a29481)">
+          <template><img width="600" height="800" alt="A rusty farm gate under a clear sky" decoding="async" loading="lazy"
+               src="photos/28346249-400.jpg"
+               srcset="photos/28346249-400.jpg 300w, photos/28346249-800.jpg 600w, photos/28346249-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(50.0vw - 40.0px), calc(66.667vw - 2.67px)" data-large="photos/28346249-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28346249-400.jpg" alt="A rusty farm gate under a clear sky"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A spot of red light beneath a low clearance sign" style="--preview:linear-gradient(#898668,#9c9c9a,#a6aca8)">
+          <template><img width="600" height="800" alt="A spot of red light beneath a low clearance sign" decoding="async" loading="lazy"
+               src="photos/28357913-400.jpg"
+               srcset="photos/28357913-400.jpg 300w, photos/28357913-800.jpg 600w, photos/28357913-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(50.0vw - 40.0px), calc(66.667vw - 2.67px)" data-large="photos/28357913-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28357913-400.jpg" alt="A spot of red light beneath a low clearance sign"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A thin stem at the edge of a dark reflection" style="--preview:linear-gradient(#2e3430,#8a8683,#cbc9c1)">
+          <template><img width="600" height="800" alt="A thin stem at the edge of a dark reflection" decoding="async" loading="lazy"
+               src="photos/28341549-400.jpg"
+               srcset="photos/28341549-400.jpg 300w, photos/28341549-800.jpg 600w, photos/28341549-1200.jpg 900w"
+               sizes="(min-width: 158em) 277.5px, (min-width: 120em) calc(12.5vw - 37.5px), (min-width: 66em) 210.0px, (min-width: 60em) calc(23.438vw - 39.0px), (min-width: 46em) calc(23.438vw - 45.0px), (min-width: 36em) calc(17.0vw + 6.0px), (min-width: 22em) calc(50.0vw - 40.0px), calc(73.333vw - 1.33px)" data-large="photos/28341549-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28341549-400.jpg" alt="A thin stem at the edge of a dark reflection"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="A figure behind a frosted glass door" style="--preview:linear-gradient(#987d65,#93867c,#806c59)">
+          <template><img width="600" height="800" alt="A figure behind a frosted glass door" decoding="async" loading="lazy"
+               src="photos/28344815-400.jpg"
+               srcset="photos/28344815-400.jpg 300w, photos/28344815-800.jpg 600w, photos/28344815-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(80.0vw - 0.0px)" data-large="photos/28344815-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28344815-400.jpg" alt="A figure behind a frosted glass door"></noscript>
+        </button>
+        <button type="button" aria-haspopup="dialog" aria-label="The sun setting behind a suspension bridge" style="--preview:linear-gradient(#af9f94,#bf734d,#4f4d50)">
+          <template><img width="600" height="800" alt="The sun setting behind a suspension bridge" decoding="async" loading="lazy"
+               src="photos/28356586-400.jpg"
+               srcset="photos/28356586-400.jpg 300w, photos/28356586-800.jpg 600w, photos/28356586-1200.jpg 900w"
+               sizes="(min-width: 158em) 380.0px, (min-width: 120em) calc(16.667vw - 40.0px), (min-width: 66em) 286.7px, (min-width: 60em) calc(31.25vw - 45.33px), (min-width: 46em) calc(31.25vw - 50.67px), (min-width: 36em) calc(22.667vw + 16.0px), (min-width: 22em) calc(41.667vw - 36.0px), calc(66.667vw - 2.67px)" data-large="photos/28356586-1200.jpg"></template>
+          <noscript><img width="300" height="400" src="photos/28356586-400.jpg" alt="The sun setting behind a suspension bridge"></noscript>
+        </button>
+      </div>
+  </section>
+  </main>
+  <dialog class="viewer" aria-label="Promises" aria-keyshortcuts="ArrowLeft ArrowRight Escape">
+    <img alt="" draggable="false">
+  </dialog>
 </body>
 </html>

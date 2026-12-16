@@ -1,0 +1,200 @@
+:root {
+    --measure: clamp(56.25rem, 50vw - 3.75rem, 75rem);
+    --peek: clamp(48px, 11vh, 145px);
+    --peek: clamp(48px, 11svh, 145px);
+}
+
+.content {
+    max-inline-size: var(--measure);
+    min-block-size: calc(100vh - var(--peek));
+    min-block-size: calc(100svh - var(--peek));
+    padding-block-end: 1em;
+}
+
+@media (max-height: 41em) {
+    .content { gap: clamp(1.5em, 8vh, 3.5em); }
+    .drum-machine__section { margin-block-start: 0; }
+}
+
+/* Leave room above the kit on portrait phones. Use Safari's smaller
+   viewport with its browser controls showing to keep a hint of the grid. */
+@media (min-width: 22em) and (max-width: 30em) and (orientation: portrait) {
+    .content {
+        --peek: clamp(2em, 6.5svh, 4.5em);
+        padding-block-start: max(1.75em, env(safe-area-inset-top));
+        gap: clamp(2em, 8svh, 4em);
+    }
+
+    .drum-machine__section {
+        margin-block-start: clamp(1em, 40svh - 12.5rem, 5.5em);
+    }
+}
+
+.album {
+    max-inline-size: var(--measure);
+    margin-inline: auto;
+    padding-block-end: max(var(--gutter), env(safe-area-inset-bottom));
+    container-type: inline-size;
+}
+
+@media (min-width: 36em) and (max-width: 53em) {
+    .album { padding-block-end: max(clamp(5.5rem, 12svh, 8rem), env(safe-area-inset-bottom)); }
+}
+
+@media (min-width: 53em) {
+    .album { padding-block-end: max(clamp(7rem, 16svh, 16rem), env(safe-area-inset-bottom)); }
+}
+
+.photos {
+    --columns: 1;
+    --gap: clamp(12px, 1.6vw, 24px);
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    gap: var(--gap);
+}
+
+@media (min-width: 22em) { .photos { --columns: 2; } }
+@media (min-width: 53em) { .photos { --columns: 3; } }
+@media (min-width: 132em) { .photos { --columns: 4; } }
+
+.photos button, .photos img, .viewer, .viewer img {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.photos[data-quiet-focus] button:focus { outline: 0 none transparent; }
+
+.photos button {
+    appearance: none;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: var(--preview,transparent);
+    touch-action: manipulation;
+    aspect-ratio: 3 / 4;
+    inline-size: 100%;
+    cursor: zoom-in;
+    display: block;
+    align-self: start;
+    min-inline-size: 0;
+}
+
+.photos img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+}
+
+/* Eager images can finish before deferred scripts run. Keep their gradients
+   visible until decode completes, even on a warm cache. */
+[data-drum-intro] .photos img[loading="eager"] { opacity: 0; }
+
+/* Keep the regular grid and shift only the even columns. */
+@media (min-width: 22em) {
+    .staggered {
+        --offset: calc(2 * var(--gap));
+        padding-block-end: var(--offset);
+    }
+}
+
+@media (22em <= width < 53em), (width >= 132em) {
+    .staggered button:nth-child(even) {
+        position: relative;
+        inset-block-start: var(--offset);
+    }
+}
+
+@media (53em <= width < 132em) {
+    .staggered button:nth-child(3n + 2) {
+        position: relative;
+        inset-block-start: var(--offset);
+    }
+}
+
+html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.photos .selected { background: transparent; }
+.photos .selected:not(.arriving) img { visibility: hidden; }
+.viewer::backdrop { background: transparent; }
+
+.viewer {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    padding: 4vh max(62px, env(safe-area-inset-left));
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    overflow: hidden;
+    touch-action: pinch-zoom;
+    container-type: size;
+    --reveal: 0;
+    cursor: zoom-out;
+    outline: none;
+}
+
+.viewer[open] {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+}
+
+/* Blur the original viewport while the white layer fades over it. */
+.viewer::before,
+.viewer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.viewer::before {
+    /* A fixed blur avoids swapping compositor filters during the handoff. */
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    opacity: min(1, var(--reveal) * 2);
+}
+
+.viewer::after { background: white; opacity: var(--reveal); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .viewer:not(.dragging)::before { transition: opacity .15s ease-out; }
+    .viewer:not(.dragging)::after { transition: opacity .31s ease-in-out; }
+}
+
+.viewer img {
+    grid-area: 1 / 1;
+    block-size: 100%;
+    max-inline-size: 100%;
+    aspect-ratio: 3 / 4;
+    -webkit-user-drag: none;
+    object-fit: contain;
+    cursor: zoom-out;
+}
+
+@supports (width: 1cqh) {
+    .viewer img {
+        inline-size: min(100%, 75cqh);
+        block-size: auto;
+    }
+    @media (max-width: 40em), (any-pointer: coarse) and (width < 64em) {
+        .viewer img { inline-size: min(88%, 66cqh); }
+    }
+}
+
+.viewer img[aria-hidden] { pointer-events: none; }
+.viewer.grabbing, .viewer.grabbing img { cursor: grabbing; }
+
+@media (min-width: 64em) and (min-height: 44em) {
+    .viewer { padding-block: max(12vh, 50vh - 450px); }
+}
+
+@media (orientation: portrait) and (max-aspect-ratio: 4/5) {
+    .viewer { padding: max(60px, env(safe-area-inset-top)) 12px max(60px, env(safe-area-inset-bottom)); }
+}
