@@ -212,3 +212,19 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 @media (orientation: portrait) and (max-aspect-ratio: 4/5) {
     .viewer { padding: max(60px, env(safe-area-inset-top)) 12px max(60px, env(safe-area-inset-bottom)); }
 }
+
+/* In iOS Safari a fixed dialog and even its transparent native backdrop
+   can cause a second, delayed fade under the floating address bar. Paint
+   the existing blur and wash in page coordinates, past the bottom edge. */
+@supports (-webkit-touch-callout: none) and (height: 100dvh) {
+    .viewer[data-page-backdrop] {
+        position: absolute;
+        inset-block: var(--viewer-top, 0px) auto;
+        block-size: 100dvh;
+        overflow: visible;
+    }
+    .viewer[data-page-backdrop]::backdrop { display: none; }
+    .viewer[data-page-backdrop]::before,
+    .viewer[data-page-backdrop]::after { inset-block: -120px; }
+    .viewer[data-page-backdrop]::after { background: #fbfbfb; }
+}
