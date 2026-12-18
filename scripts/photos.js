@@ -596,15 +596,14 @@
       if (Math.hypot(dx,rawY) < 6) return;
       moved = true;
       if (drag.mouse) viewer.classList.add('grabbing');
-      drag.cutoff = Math.max(36,Math.min(64,viewer.clientHeight*.075));
+      drag.height = viewer.clientHeight;
+      drag.cutoff = Math.max(36,Math.min(64,drag.height*.075));
       const start = image.getBoundingClientRect();
-      const reveal = Number(getComputedStyle(viewer,'::after').opacity);
       const full = resetMotion();
       drag.from = {
         x:start.left+start.width/2-full.left-full.width/2,
         y:start.top+start.height/2-full.top-full.height/2,
-        scale:start.width/full.width,
-        reveal
+        scale:start.width/full.width
       };
       drag.distance = (viewer.clientWidth + full.width)/2;
       if (!drag.mouse) record(drag.samples,drag.t,drag.from.x,drag.from.y);
@@ -617,6 +616,7 @@
     const travel = Math.hypot(dx,dy);
     const horizontal = travel ? dx*dx/(travel*travel) : 0;
     const vertical = 1-horizontal;
+    const across = Math.abs(dx), down = Math.abs(rawY);
     const step = -Math.sign(dx);
     const previous = peer;
     if (step) pair(step);
@@ -624,7 +624,10 @@
 
     const shift = Math.min(Math.abs(dx),drag.distance);
     const progress = shift/drag.distance;
-    const exposure = Math.min(1,Math.abs(dy)/(innerHeight*.5)) * vertical;
+    // The photo can follow a slightly curved swipe without revealing the
+    // grid. Ease into dismissal through the diagonal, in either direction.
+    const turn = Math.max(0,Math.min(1,3*vertical-1));
+    const exposure = Math.min(1,2*Math.abs(dy)/drag.height) * vertical * turn*turn*(3-2*turn);
     const carry = Math.max(0,1-travel/180);
     const scale = 1 - (reduced.matches ? 0 : .15*exposure) + (drag.from.scale-1)*carry;
     // Rubber-band at either end of the sequence. The resistance falls away
@@ -640,11 +643,13 @@
     // Wait for a sideways lead before revealing a neighbor. A vertical
     // start can turn into a page in the same drag. Once visible, give the
     // gesture more room to change direction before fading the neighbor.
-    const across = Math.abs(dx), down = Math.abs(rawY);
     const verticalLead = guided && (drag.hideNeighbor === false
       ? down > 1.5*across
       : down > 0 && across < 1.15*down);
-    const hide = verticalLead || down >= drag.cutoff - (drag.hideNeighbor ? 5 : 0);
+    // A long swipe can drift past the short landscape cutoff while still
+    // pointing clearly sideways. Keep the neighbor and release in agreement.
+    const hideAt = Math.max(drag.cutoff, across*.5);
+    const hide = verticalLead || down >= hideAt - (drag.hideNeighbor ? 5 : 0);
     if (hide !== drag.hideNeighbor || previous !== peer) drag.lastPaint = performance.now();
     if (previous !== peer) drag.phase = hide || (guided && drag.hideNeighbor) ? 0 : 1;
     drag.hideNeighbor = hide;
@@ -652,7 +657,15 @@
       drag.neighbor = {step,shift,progress};
       paintNeighbor(drag);
     }
-    backdrop(Math.max(0,1-exposure-(1-drag.from.reveal)*carry), 'direct');
+    // Let the opening fade finish even if paging starts immediately. Never
+    // freeze a partially open scrim or touch its layers on a sideways swipe.
+    if (exposure > 0) {
+      drag.startReveal ??= Number(getComputedStyle(viewer,'::after').opacity);
+      backdrop(Math.max(0,1-exposure-(1-drag.startReveal)*carry), 'direct');
+    } else if (drag.startReveal != null) {
+      drag.startReveal = null;
+      backdrop(1, 'direct');
+    }
   }
   viewer.addEventListener('pointermove', trackPointer);
 
