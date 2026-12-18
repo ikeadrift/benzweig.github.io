@@ -233,13 +233,18 @@
     // Roll off very fast throws gradually so two hard flicks still differ.
     const limit = 1 / Math.hypot(1, speed/7.2);
     const coast = Math.min(1, speed / 1.4);
-    // The first overshoot of a damped spring is exp(-pi * decay / frequency).
-    // A regular flick lands about 1% past the target, like opening. At rest
-    // the frequency reaches zero and the spring is critically damped.
+    // Give a tap and a keyboard close the same quiet rebound. Bound it by
+    // thumbnail size so a long trip back to a small photo stays subtle.
     const strength = speed / (speed+.9);
-    const decay = closing ? .026-.005*strength : .019;
-    const frequency = !closing ? .013 : strength ? Math.PI*decay/-Math.log(.015*strength) : 0;
-    const impulse = t => frequency ? Math.sin(frequency*t)/frequency : t;
+    const travel = Math.abs(from.width - to.width);
+    const overshoot = closing
+      ? Math.min(.008, .01*to.width/Math.max(1,travel)) * (1+.5*strength)
+      : .0045;
+    // Set the first peak directly. Fast throws get a little more room to coast.
+    const peak = duration * (.62 + .05*strength);
+    const frequency = Math.PI / peak;
+    const decay = -Math.log(overshoot) / peak;
+    const impulse = t => Math.sin(frequency*t)/frequency;
     const response = t => Math.exp(-decay*t)*(Math.cos(frequency*t)+decay*impulse(t));
     const frames = [];
     for (let i=0; i<=count; i++) {
@@ -439,8 +444,13 @@
     if (!moved) dismiss();
   });
   viewer.addEventListener('keydown', event => {
-    if (closing || drag || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      dismiss();
+      return;
+    }
+    if (closing || drag || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     navigate(event.key === 'ArrowRight' ? 1 : -1);
   });
