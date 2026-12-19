@@ -1672,8 +1672,12 @@ class HybridDrummer extends SplitDrummer {
       const last=this.pending;
       const agrees=last&&Math.abs(last.p/p-1)<.04&&Math.abs(wrap9(last.phase+(t-last.t)/last.p-phase))<.12;
       this.votes=agrees?this.votes+1:1;
-      this.pending={t,p,phase};
-      if(this.votes>=(score>.49?2:4)&&dt>.045)return this.align(t,d,p,phase,swing,sixteenth);
+      this.pending={t,p,phase,since:agrees?last.since:undefined};
+      if(this.votes>=(score>.49?2:4)&&dt>.045){
+        this.pending.since??=t;
+        if(!this.confirmPulse || this.confirmPulse(this.pending))
+          return this.align(t,d,p,phase,swing,sixteenth);
+      }
       return;
     }
     this.pending=null;
@@ -2156,6 +2160,13 @@ function readReply11(d){
 
 
 const backbeat11=h=>h.names.has('snare')||h.names.has('clap');
+function recentBackbeats11(hits,count){
+  const times=[];
+  for(let i=hits.length-1;i>=0&&times.length<count;i--){
+    if(backbeat11(hits[i]))times.push(hits[i].time);
+  }
+  return times;
+}
 
 // An opening kick followed by two backbeats gives a bar estimate even
 // when there's a pickup on either side of the missing third beat.
@@ -2207,10 +2218,7 @@ function guidePulse11(hits,t,proposed){
     const period=opening.period;
     return {period,phase:wrap9((t-opening.origin)/period)};
   }
-  const hands=[];
-  for(let i=hits.length-1;i>=0&&hands.length<3;i--){
-    if(backbeat11(hits[i]))hands.push(hits[i].time);
-  }
+  const hands=recentBackbeats11(hits,3);
   if(hands.length<3)return;
   const period=(hands[0]-hands[2])/4;
   if(period<60/185 || period>60/58 || t-hands[0]>2.15*period)return;
@@ -2224,15 +2232,44 @@ function guidePulse11(hits,t,proposed){
   return {period:rate,phase:wrap9((t-hands[0])/rate)};
 }
 
+// Once the drummer has joined, a few close pickups can outvote the clock
+// even though they fit the current beat exactly. Give a half/double-time
+// reading time to distinguish itself. The independent change detector
+// below can still confirm a real tempo change on the usual schedule.
+function confirmPulse11({t,p,since}){
+  const {hits,period}=this;
+  if(Math.abs(Math.abs(Math.log(p/period))-Math.LN2)>.14)return true;
+  const hands=recentBackbeats11(hits,5);
+  const supports=c=>Math.abs(c.period/p-1)<.07;
+  // Estimate the rate across a full bar so a slightly early or late
+  // middle hit doesn't decide it on its own.
+  const matches=beat=>hands.length>=3 && t-hands[0]<2.25*beat &&
+    Math.abs(hands[0]-hands[2]-4*beat)<.30*beat &&
+    Math.abs((hands[0]+hands[2])/2-hands[1])<.28*beat;
+  if(matches(period))return false;
+  // Trust a consistent new backbeat. Require one more repetition when
+  // the instrument guide disagrees with both independent observers.
+  if(matches(p)){
+    return this.observers.clocks.some(supports) ||
+      (hands.length>=4 && Math.abs(hands[2]-hands[3]-2*p)<.25*p);
+  }
+  // A few extra snare hits in a fill needn't invalidate the old pulse.
+  for(const last of hands){
+    if(t-last>=2.25*period)break;
+    if(hands.some(h=>Math.abs(last-h-2*period)<.24*period) &&
+       hands.some(h=>Math.abs(last-h-4*period)<.30*period))return false;
+  }
+  // Otherwise accept a correction when both observers agree, or when
+  // the same alternative has held up for a bar despite their disagreement.
+  return this.observers.clocks.every(supports) || t-since>=4*Math.max(period,p);
+}
+
 // In syncopated patterns the bass drum can play several pickups or skip
 // a quarter entirely. Compare the current clock with a pulse measured
 // between backbeats. The kick positions are supporting evidence.
 function backbeatPulse11(hits,old){
   if(!backbeat11(hits.at(-1)))return;
-  const hands=[];
-  for(let j=hits.length-1;j>=0&&hands.length<5;j--){
-    if(backbeat11(hits[j]))hands.push(hits[j].time);
-  }
+  const hands=recentBackbeats11(hits,5);
   if(hands.length<4)return;
   const [now,prior,earlier,prev]=hands;
   const estimate=(now-prior)/2;
@@ -2416,6 +2453,7 @@ function followTempo11(d,previous){
   const p=Math.min(60/58,Math.max(60/185,period));
   ref.align(d.last,ref,p,(d.last-origin)/p,ref.swing,ref.sixteenth);
   while(ref.step%4 || ref.next<d.last+.5*p)ref.move();
+  if(!d.listening11)ref.confirmPulse=confirmPulse11;
   d.reference10=ref;
   d.observers=ref.observers;
   d.corrected10=false;
@@ -2462,6 +2500,7 @@ class ResponsiveDrummer extends ExpressiveDrummer {
     if(this.listening11){
       if(!readyToEnter11(this))return;
       this.listening11=false;
+      this.reference10.confirmPulse=confirmPulse11;
     }
     super.groove(send);
   }

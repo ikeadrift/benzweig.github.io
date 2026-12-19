@@ -47,13 +47,24 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
     background: transparent;
     color: var(--muted);
     border: 0;
-    cursor: pointer;
+    /* The switch spans the kit for layout. Leave the space between
+       the label and the robot transparent to clicks and drags. */
+    pointer-events: none;
     touch-action: pan-y pinch-zoom;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     -webkit-user-select: none;
 }
-.robot-control { display: flex; align-items: center; }
+.robot-control {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    justify-self: start;
+}
+#robodrummer:enabled :is(.robot-control, .portrait) {
+    pointer-events: auto;
+    cursor: pointer;
+}
 
 #robot-announcement {
     position: absolute;
