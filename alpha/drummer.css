@@ -5,7 +5,6 @@
     --paper: #fbfbfb;
     --white: white;
     --line: #d0d0d2;
-    --track-off: #abaeb4;
 }
 /* The profile supplies the P3 blue. Keep the other UI colors in the
    same gamut here, leaving the photos and their sampled gradients alone. */
@@ -28,8 +27,6 @@
 @supports (color: color-mix(in display-p3, black, white)) {
     :root {
         --line: color-mix(in var(--ink-space, srgb), var(--ink) 24%, var(--paper));
-        /* A solid track reads heavier than the thin status letters. */
-        --track-off: color-mix(in var(--ink-space, srgb), var(--muted) 86%, var(--paper));
     }
 }
 body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
@@ -37,6 +34,7 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
 .drum-machine__item--cowbell { color: var(--gold); }
 .drum-machine__section {
     --wire-step: 48ms;
+    --dot-size: 8px;
     position: relative;
 }
 #robodrummer {
@@ -69,13 +67,14 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
     --thumb-size: 20px;
     --thumb-gap: 4px;
     --travel: calc(var(--thumb-size) + var(--thumb-gap));
+    position: relative;
     flex: none;
     width: calc(2 * var(--travel) + var(--thumb-gap));
     height: calc(var(--travel) + var(--thumb-gap));
     padding: var(--thumb-gap);
     border-radius: 1px;
 }
-[aria-checked="false"] .robot-track { background: var(--track-off); }
+[aria-checked="false"] .robot-track { background: var(--key-bg); }
 #robot-status {
     position: static;
     display: block;
@@ -91,12 +90,25 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
 
 .robot-track::before {
     content: "";
+    position: relative;
+    z-index: 1;
     display: block;
     height: 100%;
     aspect-ratio: 1;
     border-radius: 0;
     transform: translateX(var(--thumb, var(--rest, 0px)));
     background: var(--white);
+}
+/* The thumb covers the left ring when off and the right dot when on. */
+.robot-track::after {
+    content: "";
+    position: absolute;
+    inset: 0 var(--travel) 0 0;
+    margin: auto;
+    width: var(--dot-size);
+    height: var(--dot-size);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--white), var(--travel) 0 var(--muted);
 }
 [aria-checked="true"] .robot-track { --rest: var(--travel); background: var(--accent); }
 #robodrummer[aria-checked="true"] { color: var(--ink); }
@@ -126,8 +138,8 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
 .drum-machine__item:nth-child(n+4) .drum-machine__item-key::before {
     content: "";
     position: absolute;
-    width: 8px;
-    height: 8px;
+    width: var(--dot-size);
+    height: var(--dot-size);
     background: var(--dot);
     border-radius: 50%;
     transform: scale(0);
