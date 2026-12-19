@@ -124,7 +124,7 @@ function createFace(root, audio) {
     const seconds=audio.currentTime
     const delta=Math.max(0,Math.min(100,now-last))
     last=now
-    const locked=!!clock?.period && !clock.listening11 && seconds<clock.expires
+    const locked=state==='play' && !!clock?.period && !clock.listening11 && seconds<clock.expires
     const period=locked?clock.period:0
     const bpm=period?60/period:0
     if(locked){
