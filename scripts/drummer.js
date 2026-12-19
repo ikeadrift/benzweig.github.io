@@ -87,6 +87,7 @@ function createFace(root, audio) {
   let mode='sleep', start=performance.now(), last=start, wake=-2000
   let hits=[], beat=0, fast=0, half=0, nodWeight=0, hasClock=false, frame
   let state='sleep', clock=null, visible=true
+  let previous, shown, release
   root.dataset.pose=state
 
   function request(){
@@ -97,6 +98,12 @@ function createFace(root, audio) {
     request()
   }
   function stop(){
+    // Keep the pose we actually drew, including the nod and any stroke in flight.
+    // A cancelled cue must never fire, even if its windup was already visible.
+    if(shown && !reduced.matches) release={from:shown, previous}
+    previous=shown=null
+    hasClock=false
+    nodWeight=0
     clock=null
     if(state!=='sleep') state='idle'
     hits=[]
@@ -121,6 +128,7 @@ function createFace(root, audio) {
   function draw(now){
     frame=0
     const still=reduced.matches
+    if(still) previous=shown=release=null
     const seconds=audio.currentTime
     const delta=Math.max(0,Math.min(100,now-last))
     last=now
@@ -161,7 +169,8 @@ function createFace(root, audio) {
     }
     nodWeight=mix(nodWeight,locked?1:0,1-Math.exp(-delta/90))
     const asleep=mode==='sleep', attentive=mode==='listen'
-    const alpha=still?1:1-Math.exp(-delta/(asleep?175:52))
+    // During release the blend itself handles the move to idle.
+    const alpha=still || (release && mode==='idle') ? 1 : 1-Math.exp(-delta/(asleep?175:52))
     pose[mode].forEach((target,i)=>{
       const v=mix(frames[i],target,alpha)
       frames[i]=Math.abs(v-target)<0.001?target:v
@@ -206,6 +215,43 @@ function createFace(root, audio) {
       opening+=0.24*pop
       earL+=3.9*pop
       earR+=3.9*pop
+      // Ease into the moving destination before applying fresh cues, so a
+      // quick restart still lands its first hit at full strength on the beat.
+      if(release){
+        const {from,previous:prev}=release
+        const elapsed=Math.max(0,now-from.now)
+        const dt=prev ? from.now-prev.now : 0
+        const invDt=dt>0 && dt<=64 ? 1/dt : 0
+        const t=clamp(elapsed/250), fade=smooth(t)
+        const carry=elapsed*(1-t)**3
+        function coast(key,target,limit){
+          const speed=prev ? (from[key]-prev[key])*invDt : 0
+          return mix(from[key],target,fade)+carry*Math.max(-limit,Math.min(limit,speed))
+        }
+        x=coast('x',x,0.01)
+        y=coast('y',y,0.06)
+        tilt=coast('tilt',tilt,0.035)
+        dip=mix(from.dip,dip,fade)
+        gap=mix(from.gap,gap,fade)
+        opening=mix(from.opening,opening,fade)
+        earL=mix(from.earL,earL,fade)
+        earR=mix(from.earR,earR,fade)
+        // Keep an existing rebound moving. Bound its initial slope so a
+        // fast downstroke can't overshoot or turn into a second strike.
+        const u=clamp(elapsed/185)
+        function rebound(key,i,end){
+          const start=from[key][i]
+          const distance=end-start
+          const speed=prev ? (start-prev[key][i])*invDt : 0
+          const slope=distance ? 3*clamp(185*speed/(3*distance)) : 0
+          return mix(start,end,smooth(u)+slope*u*(1-u)**2)
+        }
+        for(let i=0;i<2;i++){
+          angles[i]=rebound('angles',i,angles[i])
+          heights[i]=rebound('heights',i,heights[i])
+        }
+        if(t===1) release=null
+      }
       for(const h of hits) {
         const t=now-h.at
         const power=strike(t,h.duration)
@@ -228,6 +274,10 @@ function createFace(root, audio) {
         if(h.key==='u') earL+=4.3*reaction
         if(h.key==='t') earR+=3.1*reaction
       }
+    }
+    if(!still && (mode==='play'||attentive)){
+      previous=shown
+      shown={now,x,y,tilt,dip,gap,opening,earL,earR,angles,heights}
     }
     hits=hits.filter(h=>now-h.at<h.duration*1.3+50)
     move(head,'translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+tilt.toFixed(2)+' 44 41)')
