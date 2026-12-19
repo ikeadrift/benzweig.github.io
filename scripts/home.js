@@ -7,6 +7,15 @@
   const keyboardStrip = matchMedia('(width > 40em) and (not (any-pointer: coarse))');
   const sharedKit = !!document.getElementById('robodrummer') && Howler.usingWebAudio;
   const viewer = document.querySelector('dialog.viewer');
+  // A sideways refusal is separate from the glyph's vertical strike.
+  const shakeFrames = [
+    { translate: '0px', offset: 0, easing: 'ease-out' },
+    { translate: '-3px', offset: .14, easing: 'ease-in-out' },
+    { translate: '2.75px', offset: .39, easing: 'ease-in-out' },
+    { translate: '-1.75px', offset: .63, easing: 'ease-in-out' },
+    { translate: '.85px', offset: .84, easing: 'ease-in-out' },
+    { translate: '0px', offset: 1 }
+  ];
 
   function flash(element, className) {
     if (reducedMotion.matches) return;
@@ -40,8 +49,15 @@
       pad.classList.remove('hidden', 'drum-intro', 'drum-intro-2');
     }
 
+    let shake;
     function hit(held = false) {
-      if (pad.disabled) return;
+      if (pad.disabled) {
+        if (pad.classList.contains('hidden') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const desktop = keyboardStrip.matches && !document.documentElement.hasAttribute('data-touch');
+        shake?.cancel();
+        shake = (desktop ? key : pad).animate(shakeFrames, 185);
+        return;
+      }
       const strike = new CustomEvent('drumstrike', {bubbles:true, cancelable:true, detail:name});
       if (pad.dispatchEvent(strike)) {
         if (sharedKit && sound.state() === 'unloaded') sound.load();
@@ -67,7 +83,7 @@
 
     pad.addEventListener('pointerdown', event => {
       if (event.button !== 0) return;
-      if (event.pointerType === 'touch') {
+      if (event.pointerType === 'touch' && !pad.disabled) {
         fingers.add(event.pointerId);
         pad.classList.add('drum-machine__item--touched');
       }

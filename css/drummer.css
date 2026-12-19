@@ -143,7 +143,9 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
 .paired .drum-machine__item:disabled {
     cursor: default;
     opacity: 1;
-    pointer-events: none;
+    /* Keep pointerdown for feedback without the manual press styling. */
+    background: transparent;
+    transform: none;
 }
 .paired .drum-machine__item:disabled.lit { --dot: var(--gold); }
 /* Interpolate the two inks in the display's RGB space. Only the switch
@@ -153,11 +155,15 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
     inherits: false;
     initial-value: 0%;
 }
+@property --key-opening {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
 .paired .drum-machine__item:disabled .drum-machine__item-glyph { --paired-ink: 100%; }
 .drum-machine__item:nth-child(n+4):not(:active, .drum-machine__item--touched, :has(.key-pressed-hold)) .drum-machine__item-glyph {
     fill: color-mix(in var(--ink-space, srgb), var(--manual-ink, var(--accent)), var(--gold) var(--paired-ink, 0%));
 }
-.paired :disabled .drum-machine__item-key { background: transparent; }
 .drum-machine__item:nth-child(n+4) .drum-machine__item-key::before {
     content: "";
     position: absolute;
@@ -331,6 +337,30 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
         width: var(--key);
         height: var(--key);
         font-size: .89em;
+        isolation: isolate;
+        /* Tint the entire remaining band. At a 4px rim only 16% of the
+           tint is visible. It reaches full strength at the final 1px.
+           Use the opening itself so closing retraces the same colors. */
+        --rim-tint: calc(100% * pow(var(--key-opening, 0), 8));
+        box-shadow: inset 0 0 0 var(--key)
+            color-mix(in var(--ink-space, srgb), transparent, var(--line) var(--rim-tint));
+    }
+    /* Leave the key underneath intact. Only its center is covered, so
+       even halfway through a reversal the rim is at least as dark as the fill. */
+    html:not([data-touch]) .drum-machine__item:nth-child(n+4) .drum-machine__item-key::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 1px;
+        background: var(--paper);
+        --key-opening: inherit;
+        transform: scale(var(--key-opening, 0));
+    }
+    html:not([data-touch]) .drum-machine__item:nth-child(n+4) .drum-machine__item-key:is(.key-pressed-hold, .sound-played) {
+        box-shadow: none;
+    }
+    html:not([data-touch]) .drum-machine__item-key:is(.key-pressed-hold, .sound-played)::after {
+        visibility: hidden;
     }
     html:not([data-touch]) .paired .drum-machine__item:disabled { color: var(--gold); }
     html:not([data-touch]) .drum-machine__item--cowbell { --manual-ink: var(--gold); }
@@ -338,10 +368,15 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
         color: var(--muted);
     }
     /* U is a text key. The other letters have separate SVG outlines. */
-    html:not([data-touch]) .paired #key_cowbell { font-size: 0; }
+    html:not([data-touch]) .paired #key_cowbell { color: transparent; }
     html:not([data-touch]) .paired :disabled .drum-machine__item-key {
-        box-shadow: inset 0 0 0 1px var(--line);
+        --key-opening: 1;
         transform: none;
+    }
+    @supports not (color: color-mix(in srgb, transparent, black calc(100% * pow(.5, 8)))) {
+        html:not([data-touch]) .paired :disabled .drum-machine__item-key {
+            box-shadow: inset 0 0 0 1px var(--line);
+        }
     }
     html:not([data-touch]) .paired :disabled .drum-machine__item-key svg {
         display: block;
@@ -350,10 +385,11 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
     }
 
     @media (prefers-reduced-motion: no-preference) {
-        /* Only the handoff should stagger. Manual strikes and releases
-           inherit the same 70ms transition as Q from the kit. */
-        html:not([data-touch]) .paired .drum-machine__item:nth-child(n+4) .drum-machine__item-key {
-            transition: background-color 135ms ease var(--lag), box-shadow 135ms ease var(--lag), transform .07s, color .07s;
+        /* The perimeter and center follow the same wire in both directions.
+           Manual strikes keep the ordinary, unstaggered press timing. */
+        html:not([data-touch]) .drum-machine__item:nth-child(n+4) .drum-machine__item-key {
+            transition: transform .07s, background-color .07s, color .07s,
+                        --key-opening 175ms cubic-bezier(.32,0,.2,1) var(--lag);
         }
         .drum-machine__item:nth-child(n+4) .drum-machine__item-key svg {
             transition: opacity 115ms ease var(--lag), transform 145ms ease var(--lag);
