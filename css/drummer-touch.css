@@ -28,7 +28,6 @@
 }
 .robot-control { gap: 16px; }
 .robot-track { --thumb-size: 24px; }
-[aria-checked="true"] .robot-track { background: var(--gold); }
 #robot-status {
     position: absolute;
     left: calc(var(--middle) + 48px);
@@ -63,24 +62,9 @@
 .drum-machine__item--cowbell { color: var(--accent); }
 .drum-machine__item--cowbell:is(:active, .drum-machine__item--touched, :has(.key-pressed-hold)) { color: var(--white); }
 
-/* The artwork and dot are one optical unit. Use translate separately
-   from transform so the drum's strike animation still pivots in place. */
-.paired .drum-machine__item:disabled {
-    color: var(--gold);
-    border-color: var(--line);
-}
-.paired :disabled .drum-machine__item-glyph { translate: 0 -8.5px; }
-.drum-machine__item:nth-child(n+4) .drum-machine__item-key {
-    display: grid;
-    position: absolute;
-    top: calc(50% + 17.5px);
-    left: 50%;
-    width: 0;
-    height: 0;
-    font-size: 0;
-    background: transparent;
-}
-.drum-machine__item-key svg { display: none; }
+/* On touch the centered glyph itself lights up. */
+.paired .drum-machine__item:disabled { border-color: var(--line); }
+:root .drum-machine__item .drum-machine__item-key::before { content: none; }
 
 /* The three square pads, gaps and tall cowbell share the 329px
    reference grid. Scale to the actual content width inside safe areas.
@@ -129,18 +113,6 @@
     top: 0;
     bottom: auto;
 }
-:root .paired .drum-machine__item--cowbell .drum-machine__item-glyph {
-    translate: none;
-}
-/* Keep all four lights on the side facing the robot. The reference
-   distance is measured from the inside of each 1px outline. */
-:root .drum-machine__item:nth-child(n+4) .drum-machine__item-key {
-    --inset: calc(37 * var(--unit) - 17.5px - 1px);
-    top: var(--inset);
-}
-:root .paired :disabled:not(.drum-machine__item--cowbell) .drum-machine__item-glyph {
-    translate: 0 8.5px;
-}
 /* Reflect only the wires when the switch is above the kit. The cowbell
    branch continues past the cymbal from the same junction. */
 :root .robot-wires { top: var(--under-wire); }
@@ -175,10 +147,7 @@
                     border-color 135ms ease var(--lag);
     }
     .drum-machine__item:nth-child(n+4) .drum-machine__item-glyph {
-        /* Accelerate with the approaching terminal. Keep the strike wiggle
-           on transform so it can play independently during a handoff. */
         transform: translateZ(0);
-        transition: var(--ink-fade), translate 235ms cubic-bezier(.36,0,.23,1) calc(var(--lag) + 20ms);
     }
 }
 
