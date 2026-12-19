@@ -66,11 +66,11 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
 }
 .robot-track {
     flex: none;
-    width: 52px;
+    width: 56px;
     height: 28px;
     padding: 4px;
     border-radius: 1px;
-    --travel: 24px;
+    --travel: 28px;
 }
 [aria-checked="false"] .robot-track { background: var(--track-off); }
 #robot-status {
