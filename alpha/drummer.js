@@ -391,6 +391,7 @@ function playPower(context,output,tone,on,start,step){
 }
 
 function createPowerSound(context,kit){
+  let cancel;
   function quiet(){
     cancel?.();
     cancel=null;

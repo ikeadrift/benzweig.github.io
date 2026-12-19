@@ -121,17 +121,7 @@
     bottom: 0;
     width: calc(96 * var(--unit));
     height: 48px;
-    --stick: #3d58d9;
 }
-@supports (color: color(display-p3 0 0 1)) {
-    @media (color-gamut: p3) {
-        :root #robodrummer .portrait {
-            --stick: color(display-p3 .23922 .34510 .85098);
-        }
-    }
-}
-[aria-checked="true"] #a-baton path:first-child { fill: var(--stick, currentColor); }
-[aria-checked="true"] #a-baton ellipse { stroke: var(--stick, currentColor); }
 :root .paired .drum-machine__item--cowbell:not(.hidden) {
     width: calc(var(--spare) - var(--pad-gap));
     height: 100%;
