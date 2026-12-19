@@ -571,13 +571,14 @@
     }
   }
 
-  // Keep a quarter of even the smallest vertical movement. The amount of
-  // guidance depends on direction, with a cap so a long swipe is easy to
-  // turn into a dismissal. No latch or time filter to fight on the way back.
-  function guidedY(dx,dy,cutoff) {
+  // Keep shallow swipes nearly level. As the finger turns, ease out of
+  // guidance in either direction. Cap the range so even a long swipe can
+  // turn into a dismissal without having to retrace the horizontal movement.
+  function guidedY(dx,dy) {
     if (!dx || !dy) return dy;
-    const guidance = 1 / (1 + (dy / (.35*dx))**2 + (dy / (.52*cutoff))**2);
-    return dy * (1 - .75*guidance);
+    const range = Math.min(.375*Math.abs(dx), 88);
+    const guidance = 1 / (1 + (dy/range)**4)**.75;
+    return dy * (1 - .98*guidance);
   }
 
   function trackPointer(event) {
@@ -612,7 +613,7 @@
     drag.lastX = event.clientX;
     drag.lastY = event.clientY;
 
-    const dy = guided ? guidedY(dx,rawY,drag.cutoff) : rawY;
+    const dy = guided ? guidedY(dx,rawY) : rawY;
     const travel = Math.hypot(dx,dy);
     const horizontal = travel ? dx*dx/(travel*travel) : 0;
     const vertical = 1-horizontal;
