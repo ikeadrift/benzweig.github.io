@@ -204,8 +204,11 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
     width: calc(var(--bell-span, var(--pitch)) + .5px);
 }
 .lead {
+    /* The key edge is always at zero. Move the terminal and the start
+       of the stroke together, leaving the head end in a fixed frame. */
+    --tip: 15px;
     position: absolute;
-    top: 15px;
+    top: 0;
     bottom: 0;
     left: calc(var(--first) + var(--index) * var(--pitch) - 3px);
     width: 6px;
@@ -213,7 +216,7 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
 .lead::after {
     content: "";
     position: absolute;
-    inset: 0 auto 0 50%;
+    inset: var(--tip) auto 0 50%;
     width: 1px;
     background: var(--line);
     transform: translateX(-.5px);
@@ -222,7 +225,8 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
     content: "";
     position: absolute;
     z-index: 1;
-    inset: -3px 0 auto;
+    inset: var(--tip) 0 auto;
+    margin-top: -3px;
     height: 6px;
     background: var(--paper);
     border: 1px solid var(--line);
@@ -236,30 +240,22 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
 #robodrummer[data-pose="sleep"] { --head-offset: 3px; }
 #robodrummer[data-pose="listen"] { --head-offset: -1px; }
 .lead-t::after {
-    /* Move only the faded end. Keep the terminal fixed and a short
-       solid stem visible even when the wire is unplugged. */
-    bottom: calc(min(100% - 15px, var(--head-clearance)) - var(--head-offset));
-    --start: max(8px, 100% - var(--wire-fade));
-    --end: 100%;
-    mask-image: linear-gradient(to bottom,
-        black var(--start),
-        rgb(0 0 0 / .844) calc(.75 * var(--start) + .25 * var(--end)),
-        rgb(0 0 0 / .156) calc(.25 * var(--start) + .75 * var(--end)),
-        transparent var(--end));
+    /* Anchor the gradient to the head end, even mid-reversal. */
+    bottom: calc(var(--head-clearance) - var(--head-offset));
+    mask-image: linear-gradient(to top,
+        transparent,
+        rgb(0 0 0 / .156) calc(.25 * var(--wire-fade)),
+        rgb(0 0 0 / .844) calc(.75 * var(--wire-fade)),
+        black var(--wire-fade));
 }
-.paired .lead { top: 0; }
-.paired .lead::before { transform: scale(0); }
+/* Carry the entire 6px ring through the edge of the key. */
+.paired .lead { --tip: -3px; }
 .robot-wires::after, .lead-u { opacity: 0; }
 .paired:has(.drum-machine__item--cowbell:not(.hidden)) .robot-wires::after,
 .paired:has(.drum-machine__item--cowbell:not(.hidden)) .lead-u { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
-    .lead-t::after, .lead-y::after {
-        transition: bottom 180ms cubic-bezier(.18,.7,.24,1);
-    }
-    #robodrummer[data-pose="sleep"] :is(.lead-t,.lead-y)::after {
-        transition-duration: 530ms;
-    }
+    #robodrummer[data-pose="sleep"] { --pose-time: 530ms; }
     /* Each cable reaches its key just as the dot appears. */
     .lead, .drum-machine__item:nth-child(n+4) {
         --lag: calc((2 - min(2, var(--index))) * var(--wire-step));
@@ -267,8 +263,11 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
     .paired .lead, .paired .drum-machine__item:nth-child(n+4) {
         --lag: calc(var(--index) * var(--wire-step));
     }
-    .lead { transition: top 170ms cubic-bezier(.3,0,.2,1) var(--lag); }
-    .lead::before { transition: transform 90ms ease-in calc(var(--lag) + 45ms); }
+    .lead::before, .lead::after {
+        --plug-motion: 170ms cubic-bezier(.3,0,.2,1) var(--lag);
+        transition: top var(--plug-motion), margin-bottom var(--plug-motion),
+                    bottom var(--pose-time, 180ms) cubic-bezier(.18,.7,.24,1);
+    }
     /* Bring the whole branch in together on the first cowbell hit. */
     .paired .robot-wires::after, .paired .lead-u { transition: opacity 80ms ease-out; }
     .drum-machine__item:nth-child(n+4) .drum-machine__item-key::before {
@@ -281,6 +280,9 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
 }
 
 @media (width > 40em) and (not (any-pointer: coarse)) {
+    /* Give the unplugged ring six extra pixels of stem. Take them up
+       with T's travel, independently of the smaller change in head pose. */
+    html:not([data-touch]) :not(.paired) > #robodrummer .lead-t::after { margin-bottom: -6px; }
     /* Share the seven drum columns, including the reserved U slot. */
     html:not([data-touch]) .drum-machine__section {
         --key: max(32px, 1.6em);

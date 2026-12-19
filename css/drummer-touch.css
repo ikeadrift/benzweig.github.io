@@ -144,7 +144,11 @@
 /* Reflect only the wires when the switch is above the kit. The cowbell
    branch continues past the cymbal from the same junction. */
 :root .robot-wires { top: var(--under-wire); }
-:root .robot-wires { overflow: visible; }
+:root .robot-wires {
+    /* The face-side fade extends beyond the junction. Clip only at the pads. */
+    overflow: visible;
+    clip-path: inset(0 0 -24px);
+}
 :root .robot-wires::before,
 :root .lead-t::after { mask-image: none; }
 :root .lead-t::after { bottom: 0; }
@@ -155,7 +159,7 @@
         rgb(0 0 0 / .156) 2.5px, rgb(0 0 0 / .844) 7.5px, black 10px);
 }
 :root .lead-y::after { bottom: calc(-14px + var(--head-offset)); }
-:root :not(.paired) > #robodrummer .lead { top: 9px; }
+:root :not(.paired) > #robodrummer .lead { --tip: 9px; }
 
 @media (height < 42em) {
     .content:has(#robodrummer) { gap: 1.3em; }
