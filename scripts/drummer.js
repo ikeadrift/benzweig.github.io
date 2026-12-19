@@ -377,8 +377,8 @@ if (!audio) toggle.disabled=true;
 
 function updateStatus(){
   const notice = !active && loadState==='failed' ? 'RETRY' : active && !engine ? 'LOADING...' : '';
-  const text = notice || (!active ? 'OFF' : face.playing && player?.period ? Math.round(60/player.period)+' BPM'
-    : player || pending.length ? 'LISTENING...' : 'WAITING...');
+  const text = notice || (!active ? 'OFF' : face.playing && player?.period
+    ? Math.round(60/player.period)+' BPM' : 'LISTENING...');
   if(status.textContent===text) return;
   status.textContent=text;
   status.toggleAttribute('data-ellipsis',text.endsWith('...'));
