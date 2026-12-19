@@ -2525,6 +2525,13 @@ class ResponsiveDrummer extends ExpressiveDrummer {
       (1+Math.exp((z[5]-z[4])/vt)+Math.exp((z[6]-z[4])/vt)));
     // Keep the conditional cowbell probability unchanged.
     z[4]-=vt*offset;z[5]=z[4]+vt*t;z[6]=z[4]+vt*y;
+    // Optional listening test. Lift the model's own odds for U, preserving
+    // the relative odds of R/T/Y. Ease back in over four bars after a bell.
+    if(this.settings.bellLift){
+      const bell=this.phraseHistory10.findLast(h=>h.action===4);
+      const age=bell ? Math.min(1,(this.step-bell.step)/64) : 1;
+      z[7]+=vt*this.settings.bellLift*age*age*(3-2*age);
+    }
     for(let k=0;k<3;k++){
       const contrast=Math.tanh(a[8+k]-b[8+k]);
       z[20+k]+=amount*.43*contrast+motion*.6*(a[j+4+k]-z[20+k]);

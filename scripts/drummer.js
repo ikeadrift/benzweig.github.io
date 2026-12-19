@@ -538,6 +538,7 @@ function tap(name,time){
     player=new engine.model.ExpressiveDrummer({
       seed:crypto.getRandomValues(new Uint32Array(1))[0],
       accents:true,
+      bellLift:1,
       dynamics:true
     });
     face.listen(player);
