@@ -1,3 +1,12 @@
+:root { --accent: #2017e2; }
+
+/* Use the same 32, 23, 226 channels in the display's wider gamut. */
+@supports (color: color(display-p3 0 0 1)) {
+    @media (color-gamut: p3) {
+        :root { --accent: color(display-p3 .12549 .09020 .88627); }
+    }
+}
+
 html,
 body {
     margin: 0 0 0 0;
@@ -441,7 +450,7 @@ footer {
 }
 
 .heading svg {
-    fill: #2017E2
+    fill: var(--accent)
 }
 
 ul {
@@ -494,13 +503,13 @@ li {
 .post-title {
     display: flex;
     align-items: center;
-    color: #2017E2;
+    color: var(--accent);
     margin-bottom: 0
 }
 
 .post-title svg {
     flex-shrink: 0;
-    fill: #2017E2;
+    fill: var(--accent);
     margin: .2rem 0 0 .35rem
 }
 
@@ -642,7 +651,7 @@ li {
         transition: transform .08s, background-color .07s, -webkit-transform .08s;
         width: 72px;
         height: 72px;
-        border: 1px solid #2017E2
+        border: 1px solid var(--accent)
     }
 
     .drum-machine__wrapper .drum-machine__item svg {
@@ -665,7 +674,7 @@ li {
     .drum-machine__wrapper .drum-machine__item--touched {
         -webkit-transform: scale(.93);
         transform: scale(.93);
-        background-color: #2017E2
+        background-color: var(--accent)
     }
 
     .drum-machine__wrapper .drum-machine__item--touched svg {
@@ -710,7 +719,7 @@ li {
 }
 
 .drum-machine__item svg {
-    fill: #2017E2;
+    fill: var(--accent);
     margin-bottom: 30px
 }
 
@@ -738,12 +747,12 @@ li {
     }
 
     15% {
-        background-color: #2017E2;
+        background-color: var(--accent);
         border-radius: 0px
     }
 
     50% {
-        background-color: #2017E2;
+        background-color: var(--accent);
         -webkit-transform: scale(.85);
         transform: scale(.85);
         color: #fff;
@@ -767,12 +776,12 @@ li {
     }
 
     15% {
-        background-color: #2017E2;
+        background-color: var(--accent);
         border-radius: 0px
     }
 
     50% {
-        background-color: #2017E2;
+        background-color: var(--accent);
         -webkit-transform: scale(.85);
         transform: scale(.85);
         color: #fff;
@@ -804,12 +813,12 @@ li {
     }
 
     30% {
-        background-color: #2017E2;
+        background-color: var(--accent);
         border-radius: 0px
     }
 
     100% {
-        background-color: #2017E2;
+        background-color: var(--accent);
         -webkit-transform: scale(.85);
         transform: scale(.85);
         color: #fff;
@@ -833,12 +842,12 @@ li {
     }
 
     30% {
-        background-color: #2017E2;
+        background-color: var(--accent);
         border-radius: 0px
     }
 
     100% {
-        background-color: #2017E2;
+        background-color: var(--accent);
         -webkit-transform: scale(.85);
         transform: scale(.85);
         color: #fff;
@@ -847,7 +856,7 @@ li {
 }
 
 .key-pressed-hold {
-    background-color: #2017E2;
+    background-color: var(--accent);
     -webkit-transform: scale(.85);
     transform: scale(.85);
     color: #fff !important;

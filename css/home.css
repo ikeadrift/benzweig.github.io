@@ -21,6 +21,13 @@
     text-size-adjust: 100%;
 }
 
+/* Use the same 32, 23, 226 channels in the display's wider gamut. */
+@supports (color: color(display-p3 0 0 1)) {
+    @media (color-gamut: p3) {
+        :root { --accent: color(display-p3 .12549 .09020 .88627); }
+    }
+}
+
 *, *::before, *::after {
     box-sizing: border-box;
 }
