@@ -371,7 +371,7 @@ const face = createFace(toggle, audio || {currentTime:0});
 const power=createPowerSound(audio,kit);
 const sounding = new Set();
 const lamps = new Map();
-let active=false, oldBell, engine, player, beatTimer, sleepTimer, pending=[];
+let active=false, engine, player, beatTimer, sleepTimer, pending=[];
 let loadState='idle', retries=0;
 if (!audio) toggle.disabled=true;
 
@@ -606,8 +606,7 @@ function enable(value,userInitiated=true){
   stop();
   toggle.setAttribute('aria-checked',String(value));
   kit.classList.toggle('paired',value);
-  if(value) oldBell=bell.classList.contains('hidden');
-  bell.classList.toggle('hidden',value || oldBell);
+  // A first strike reveals U for this page. Switching only changes who plays it.
   for(const name of voices){
     const pad=pads.get(name);
     pad.disabled=value;

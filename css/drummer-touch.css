@@ -52,15 +52,16 @@
     transform: scaleY(-1);
 }
 .lead-u { left: calc(var(--bell-x) - 3px); }
-.paired .drum-machine__item--cowbell:not(.hidden) {
+.drum-machine__item--cowbell:not(.hidden) {
     display: flex;
     position: absolute;
     top: 0;
     left: calc(100% + var(--pad-gap));
     width: var(--bell-width);
     height: calc((100% - var(--row-gap)) / 2);
-    border: 0;
 }
+.drum-machine__item--cowbell { color: var(--accent); }
+.drum-machine__item--cowbell:is(:active, .drum-machine__item--touched, :has(.key-pressed-hold)) { color: var(--white); }
 
 /* The artwork and dot are one optical unit. Use translate separately
    from transform so the drum's strike animation still pivots in place. */
@@ -123,11 +124,10 @@
     width: calc(96 * var(--unit));
     height: 48px;
 }
-:root .paired .drum-machine__item--cowbell:not(.hidden) {
+:root .drum-machine__item--cowbell:not(.hidden) {
     height: 100%;
     top: 0;
     bottom: auto;
-    border: 1px solid var(--line);
 }
 :root .paired .drum-machine__item--cowbell .drum-machine__item-glyph {
     translate: none;
@@ -166,16 +166,19 @@
     .content:has(#robodrummer) .drum-machine__section { margin-block-start: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-    /* A transforming button would temporarily become the containing
-       block for the bottom portrait. Fade in at the final coordinates. */
-    [data-drum-intro] #robodrummer { animation-name: show-switch; }
-    @keyframes show-switch { from { opacity: 0; } to { opacity: 1; } }
+    /* Keep the desktop animation name so a resize can't restart the stagger.
+       Override only its keyframed transform. The section must remain the
+       containing block for the touch portrait throughout the fade. */
+    [data-drum-intro] #robodrummer { transform: none !important; }
     .paired .drum-machine__item:nth-child(n+4) {
         transition: transform 80ms, background-color 70ms,
                     border-color 135ms ease var(--lag), color 150ms ease calc(var(--lag) + 50ms);
     }
     .drum-machine__item:nth-child(n+4) .drum-machine__item-glyph {
-        transition: translate 175ms cubic-bezier(.2,.68,.3,1) var(--lag);
+        /* Accelerate with the approaching terminal. Keep the strike wiggle
+           on transform so it can play independently during a handoff. */
+        transform: translateZ(0);
+        transition: translate 235ms cubic-bezier(.36,0,.23,1) calc(var(--lag) + 20ms);
     }
 }
 
@@ -185,7 +188,7 @@
 .content:has(#robodrummer) {
     min-block-size: max(min(100svh, 46rem), 100svh - var(--peek));
 }
-@media (height < 52em) {
+@media (height < 52em), (width <= 30em) and (orientation: portrait) {
     .content:has(#robodrummer) {
         --room: clamp(3.5rem, 14svh, 7rem);
         padding-block-start: max(var(--room), env(safe-area-inset-top));
@@ -193,4 +196,13 @@
         gap: clamp(3rem, 9svh, 4em);
     }
     .content:has(#robodrummer) .drum-machine__section { margin-block-start: 0; }
+}
+/* Use one continuous inset on portrait phones. The old portrait margin
+   would otherwise come back at 52em, on top of flex centering. */
+@media (width <= 30em) and (orientation: portrait) {
+    .content:has(#robodrummer) {
+        --above: clamp(3.5rem, 11svh, 7rem);
+        padding-block-start: max(var(--above), env(safe-area-inset-top));
+        padding-block-end: max(2 * var(--room) - var(--above), env(safe-area-inset-bottom));
+    }
 }

@@ -89,7 +89,7 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
 }
 /* Keep all three periods in the mono label, including its accessible text. */
 @media (prefers-reduced-motion: no-preference) {
-    #robot-status[data-ellipsis] { animation: robot-dots 1.5s steps(1, end) infinite; }
+    #robot-status[data-ellipsis] { animation: robot-dots 1.95s steps(1, end) infinite; }
     @keyframes robot-dots {
         0%      { clip-path: inset(-1em 2ch -1em -1em); }
         33.333% { clip-path: inset(-1em 1ch -1em -1em); }
@@ -251,8 +251,8 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
 /* Carry the entire 6px ring through the edge of the key. */
 .paired .lead { --tip: -3px; }
 .robot-wires::after, .lead-u { opacity: 0; }
-.paired:has(.drum-machine__item--cowbell:not(.hidden)) .robot-wires::after,
-.paired:has(.drum-machine__item--cowbell:not(.hidden)) .lead-u { opacity: 1; }
+.drum-machine__section:has(.drum-machine__item--cowbell:not(.hidden)) .robot-wires::after,
+.drum-machine__section:has(.drum-machine__item--cowbell:not(.hidden)) .lead-u { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
     #robodrummer[data-pose="sleep"] { --pose-time: 530ms; }
