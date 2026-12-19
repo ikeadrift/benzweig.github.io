@@ -517,13 +517,45 @@ function stop(){
   updateStatus();
 }
 
-// Only enabling the switch and human strikes count as activity. The beat
-// can expire sooner, so keep this timer independent of the audio clock.
+// iOS can silence ambient Web Audio with the ringer. Request media playback
+// only on a strike or committed switch change, never during preload or scroll.
+let canRoutePlayback='audioSession' in navigator &&
+  (navigator.maxTouchPoints>0 || matchMedia('(any-pointer: coarse)').matches);
+let kitSession;
+function startKitAudio(){
+  if(canRoutePlayback && !kitSession){
+    try{
+      const session=navigator.audioSession;
+      if(session?.type==='auto'){
+        session.type='playback';
+        kitSession=session;
+      }
+    }catch{
+      // A restricted web view can expose the API but reject the change.
+      canRoutePlayback=false;
+    }
+  }
+  if(audio.state!=='running') audio.resume();
+}
+
+function releasePlayback(){
+  if(!kitSession) return;
+  try{
+    if(kitSession.type==='playback') kitSession.type='auto';
+  }catch{}
+  kitSession=null;
+}
+
+// Keep one idle timeout for the manual kit and the robot. The beat can
+// expire sooner, so keep it independent of the audio clock.
 function resetSleepTimer(){
   clearTimeout(sleepTimer);
-  if(active) sleepTimer=setTimeout(()=>{
-    stop();
-    face.setAwake(false);
+  if(active || kitSession) sleepTimer=setTimeout(()=>{
+    if(active){
+      stop();
+      face.setAwake(false);
+    }
+    releasePlayback();
   },5000);
 }
 
@@ -568,7 +600,7 @@ kit.addEventListener('drumstrike',event=>{
   if(!audio) return;
   const name=event.detail;
   if(active && voices.includes(name)){ event.preventDefault(); return; }
-  if(audio.state!=='running') audio.resume();
+  startKitAudio();
   const time=audio.currentTime;
   const buffer=samples.get(name);
   if(buffer){
@@ -583,8 +615,8 @@ kit.addEventListener('drumstrike',event=>{
   // These hits bypass Howl.play(), so renew its idle timeout on each tap.
   // Otherwise a timer left by the last manual hit can suspend a live take.
   Howler._autoSuspend?.();
+  if(active || kitSession) resetSleepTimer();
   if(!active) return;
-  resetSleepTimer();
   if(!engine){
     // Let the ordinary pads sound immediately during a cold model download.
     pending.push([name,time]);
@@ -600,7 +632,7 @@ function enable(value,userInitiated=true){
   if(value===active || !audio) return;
   // Schedule before changing layout or starting an early model import.
   if(userInitiated){
-    if(audio.state!=='running') audio.resume();
+    startKitAudio();
     power.play(value);
   }else power.quiet();
   active=value;
@@ -627,7 +659,7 @@ function enable(value,userInitiated=true){
   load();
 }
 
-function pauseKit(){power.quiet();stop();}
+function pauseKit(){power.quiet();stop();releasePlayback();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden) pauseKit();});
 window.addEventListener('pagehide',pauseKit);
 
