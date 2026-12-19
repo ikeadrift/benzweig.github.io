@@ -1,0 +1,349 @@
+:root {
+    --gold: #daa520;
+    --eye-yellow: #f8c51a;
+    --dot: #d9d9d9;
+    --paper: #fbfbfb;
+    --white: white;
+    --line: #d0d0d2;
+}
+/* The profile supplies the P3 blue. Keep the other UI colors in the
+   same gamut here, leaving the photos and their sampled gradients alone. */
+@supports (color: color(display-p3 0 0 1)) {
+    @media (color-gamut: p3) {
+        :root {
+            --ink-space: display-p3;
+            --ink: color(display-p3 .27451 .28627 .30980);
+            --muted: color(display-p3 .61961 .63137 .66275);
+            --key-bg: color(display-p3 .61961 .63137 .66275 / .11);
+            --gold: color(display-p3 .85490 .64706 .12549);
+            --eye-yellow: color(display-p3 .97255 .77255 .10196);
+            --dot: color(display-p3 .85098 .85098 .85098);
+            --paper: color(display-p3 .98431 .98431 .98431);
+            --white: color(display-p3 1 1 1);
+        }
+    }
+}
+/* Mix once with the page so the wire joints stay the same shade. */
+@supports (color: color-mix(in display-p3, black, white)) {
+    :root {
+        --line: color-mix(in var(--ink-space, srgb), var(--ink) 24%, var(--paper));
+    }
+}
+body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
+.viewer::after { background-color: var(--white); }
+.drum-machine__item--cowbell { color: var(--gold); }
+.drum-machine__section {
+    --wire-step: 48ms;
+    --dot-size: 8px;
+    position: relative;
+}
+#robodrummer {
+    appearance: none;
+    display: flex;
+    position: relative;
+    align-items: center;
+    padding: 0;
+    block-size: 44px;
+    background: transparent;
+    color: var(--muted);
+    border: 0;
+    cursor: pointer;
+    touch-action: pan-y pinch-zoom;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.robot-control { display: flex; align-items: center; }
+
+#robot-announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+.robot-track {
+    /* The two thumb positions leave equal gaps at both ends and between them. */
+    --thumb-size: 20px;
+    --thumb-gap: 4px;
+    --travel: calc(var(--thumb-size) + var(--thumb-gap));
+    position: relative;
+    flex: none;
+    width: calc(2 * var(--travel) + var(--thumb-gap));
+    height: calc(var(--travel) + var(--thumb-gap));
+    padding: var(--thumb-gap);
+    border-radius: 1px;
+}
+[aria-checked="false"] .robot-track { background: var(--key-bg); }
+#robot-status {
+    position: static;
+    display: block;
+    color: var(--muted);
+    font: 16px/1 "Lars Mono", monospace;
+    white-space: nowrap;
+    /* Center the visible capitals and digits on the switch. */
+    text-box: trim-both cap alphabetic;
+}
+@supports not (text-box: trim-both cap alphabetic) {
+    #robot-status { translate: 0 -.05em; }
+}
+/* Keep all three periods in the mono label, including its accessible text. */
+@media (prefers-reduced-motion: no-preference) {
+    #robot-status[data-ellipsis] { animation: robot-dots 1.5s steps(1, end) infinite; }
+    @keyframes robot-dots {
+        0%      { clip-path: inset(-1em 2ch -1em -1em); }
+        33.333% { clip-path: inset(-1em 1ch -1em -1em); }
+        66.667%, 100% { clip-path: inset(-1em); }
+    }
+}
+
+.robot-track::before {
+    content: "";
+    position: relative;
+    z-index: 1;
+    display: block;
+    height: 100%;
+    aspect-ratio: 1;
+    border-radius: 0;
+    transform: translateX(var(--thumb, var(--rest, 0px)));
+    background: var(--white);
+}
+/* The thumb covers the left ring when off and the right dot when on. */
+.robot-track::after {
+    content: "";
+    position: absolute;
+    inset: 0 var(--travel) 0 0;
+    margin: auto;
+    width: var(--dot-size);
+    height: var(--dot-size);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--white), var(--travel) 0 var(--muted);
+}
+[aria-checked="true"] .robot-track { --rest: var(--travel); background: var(--accent); }
+#robodrummer[aria-checked="true"] { color: var(--ink); }
+#robodrummer .portrait {
+    display: block;
+    width: 88px;
+    height: 44px;
+    overflow: visible;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.85;
+    stroke-linejoin: bevel;
+    stroke-linecap: butt;
+}
+.portrait .lamp { fill: var(--eye-yellow); }
+.portrait #a-perk { stroke: var(--gold); }
+#robodrummer:focus-visible { outline: none; }
+#robodrummer:focus-visible .robot-track { outline: 2px solid var(--accent); outline-offset: 3px; }
+html[data-pointer-focus] :is(button, a[href]):focus,
+html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
+
+.paired .drum-machine__item:disabled {
+    cursor: default;
+    opacity: 1;
+    pointer-events: none;
+}
+.paired .drum-machine__item:disabled.lit { --dot: var(--gold); }
+.paired :disabled .drum-machine__item-key { background: transparent; }
+.drum-machine__item:nth-child(n+4) .drum-machine__item-key::before {
+    content: "";
+    position: absolute;
+    width: var(--dot-size);
+    height: var(--dot-size);
+    background: var(--dot);
+    border-radius: 50%;
+    transform: scale(0);
+    opacity: 0;
+}
+.paired :disabled .drum-machine__item-key::before {
+    transform: scale(1);
+    opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+    #robodrummer { transition: color 150ms ease-out; }
+    [data-drum-intro] #robodrummer { animation: intro-copy .48s ease-out 930ms backwards; }
+    .robot-track { transition: background-color .14s; }
+    .robot-track::before { transition: transform .17s cubic-bezier(.2,.7,.22,1); }
+    #robodrummer:active .robot-track::before { transition-duration: 0s; }
+}
+/* Mask the wires as they reach the head. The hands can swing freely. */
+.robot-wires {
+    --first: 50%;
+    display: block;
+    position: absolute;
+    inset: -24px 0 auto;
+    height: 51px;
+    pointer-events: none;
+    overflow: hidden;
+    --pitch: calc((100% - var(--key)) / 6);
+    --wire-clearance: 37px;
+    --wire-fade: 16px;
+    --head-clearance: 27px;
+}
+.robot-wires::before, .robot-wires::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    height: 1px;
+    left: calc(var(--first) - .5px);
+    width: calc(2 * var(--pitch) + 1px);
+    background: var(--line);
+}
+.robot-wires::before {
+    /* Sample a smoothstep curve at the quarter points. A circular mask
+       on a 1px line gives both hands the same falloff. */
+    mask-image: radial-gradient(circle,
+        transparent var(--wire-clearance),
+        rgb(0 0 0 / .156) calc(var(--wire-clearance) + .25 * var(--wire-fade)),
+        rgb(0 0 0 / .844) calc(var(--wire-clearance) + .75 * var(--wire-fade)),
+        black calc(var(--wire-clearance) + var(--wire-fade)));
+}
+.robot-wires::after {
+    left: calc(var(--first) + 2 * var(--pitch));
+    width: calc(var(--bell-span, var(--pitch)) + .5px);
+}
+.lead {
+    position: absolute;
+    top: 15px;
+    bottom: 0;
+    left: calc(var(--first) + var(--index) * var(--pitch) - 3px);
+    width: 6px;
+}
+.lead::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 50%;
+    width: 1px;
+    background: var(--line);
+    transform: translateX(-.5px);
+}
+.lead::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: -3px 0 auto;
+    height: 6px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+}
+.lead-r, .drum-machine__item--closed { --index: 0; }
+.lead-t, .drum-machine__item--open { --index: 1; }
+.lead-y, .drum-machine__item--cymbal { --index: 2; }
+.lead-u, .drum-machine__item--cowbell { --index: 3; }
+#robodrummer { --head-offset: 0px; }
+#robodrummer[data-pose="sleep"] { --head-offset: 3px; }
+#robodrummer[data-pose="listen"] { --head-offset: -1px; }
+.lead-t::after {
+    /* Move only the faded end. Keep the terminal fixed and a short
+       solid stem visible even when the wire is unplugged. */
+    bottom: calc(min(100% - 15px, var(--head-clearance)) - var(--head-offset));
+    --start: max(8px, 100% - var(--wire-fade));
+    --end: 100%;
+    mask-image: linear-gradient(to bottom,
+        black var(--start),
+        rgb(0 0 0 / .844) calc(.75 * var(--start) + .25 * var(--end)),
+        rgb(0 0 0 / .156) calc(.25 * var(--start) + .75 * var(--end)),
+        transparent var(--end));
+}
+.paired .lead { top: 0; }
+.paired .lead::before { transform: scale(0); }
+.robot-wires::after, .lead-u { opacity: 0; }
+.paired:has(.drum-machine__item--cowbell:not(.hidden)) .robot-wires::after,
+.paired:has(.drum-machine__item--cowbell:not(.hidden)) .lead-u { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .lead-t::after, .lead-y::after {
+        transition: bottom 180ms cubic-bezier(.18,.7,.24,1);
+    }
+    #robodrummer[data-pose="sleep"] :is(.lead-t,.lead-y)::after {
+        transition-duration: 530ms;
+    }
+    /* Each cable reaches its key just as the dot appears. */
+    .lead, .drum-machine__item:nth-child(n+4) {
+        --lag: calc((2 - min(2, var(--index))) * var(--wire-step));
+    }
+    .paired .lead, .paired .drum-machine__item:nth-child(n+4) {
+        --lag: calc(var(--index) * var(--wire-step));
+    }
+    .lead { transition: top 170ms cubic-bezier(.3,0,.2,1) var(--lag); }
+    .lead::before { transition: transform 90ms ease-in calc(var(--lag) + 45ms); }
+    /* Bring the whole branch in together on the first cowbell hit. */
+    .paired .robot-wires::after, .paired .lead-u { transition: opacity 80ms ease-out; }
+    .drum-machine__item:nth-child(n+4) .drum-machine__item-key::before {
+        transition: opacity 90ms ease var(--lag), transform 110ms ease var(--lag);
+    }
+    .paired .drum-machine__item:disabled .drum-machine__item-key::before {
+        transition: opacity 65ms ease calc(var(--lag) + 85ms),
+                    transform 190ms cubic-bezier(.22,1.6,.36,1) calc(var(--lag) + 85ms);
+    }
+}
+
+@media (width > 40em) and (not (any-pointer: coarse)) {
+    /* Share the seven drum columns, including the reserved U slot. */
+    html:not([data-touch]) .drum-machine__section {
+        --key: max(32px, 1.6em);
+        max-inline-size: calc(7 * var(--key) + 6 * 56px);
+        margin-block-start: clamp(0px, 25svh - 130px, 60px);
+    }
+    html:not([data-touch]) #robodrummer {
+        display: grid;
+        grid-template-columns: repeat(7, var(--key));
+        justify-content: space-between;
+        width: 100%;
+        gap: 0;
+        /* A 44px hit area around a 28px switch, 32px below the keys. */
+        margin-block: 24px -8px;
+    }
+    html:not([data-touch]) .robot-control {
+        grid-area: 1 / 1 / 2 / 4;
+        gap: 16px;
+    }
+    html:not([data-touch]) #robodrummer .portrait {
+        grid-area: 1 / 5;
+        justify-self: center;
+        position: relative;
+    }
+
+    /* The letter and hit dot occupy the same key throughout the handoff. */
+    html:not([data-touch]) .drum-machine__item:nth-child(n+4) .drum-machine__item-key {
+        position: relative;
+        bottom: auto;
+        width: var(--key);
+        height: var(--key);
+        font-size: .89em;
+    }
+    html:not([data-touch]) .paired .drum-machine__item:disabled { color: var(--gold); }
+    html:not([data-touch]) .paired :disabled:not(.drum-machine__item--cowbell) .drum-machine__item-key {
+        color: var(--muted);
+    }
+    /* U is a text key. The other letters have separate SVG outlines. */
+    html:not([data-touch]) .paired #key_cowbell { font-size: 0; }
+    html:not([data-touch]) .paired :disabled .drum-machine__item-key {
+        box-shadow: inset 0 0 0 1px var(--line);
+        transform: none;
+    }
+    html:not([data-touch]) .paired :disabled .drum-machine__item-key svg {
+        display: block;
+        transform: scale(.45);
+        opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        html:not([data-touch]) .paired .drum-machine__item:nth-child(n+4) .drum-machine__item-glyph {
+            transition: color 150ms ease calc(var(--lag) + 50ms);
+        }
+        /* Only the handoff should stagger. Manual strikes and releases
+           inherit the same 70ms transition as Q from the kit. */
+        html:not([data-touch]) .paired .drum-machine__item:nth-child(n+4) .drum-machine__item-key {
+            transition: background-color 135ms ease var(--lag), box-shadow 135ms ease var(--lag), transform .07s, color .07s;
+        }
+        .drum-machine__item:nth-child(n+4) .drum-machine__item-key svg {
+            transition: opacity 115ms ease var(--lag), transform 145ms ease var(--lag);
+        }
+    }
+}
+
+
+.drum-machine__item-key { transform: translateZ(0); }

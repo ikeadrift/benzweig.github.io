@@ -46,7 +46,8 @@
     <link rel="preload" href="/fonts/Lars-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/home.css?v=985a226d804b">
     <script defer src="/scripts/howler.core.min.js?v=80b9d4fdbd32"></script>
-    <script defer src="/scripts/home.js?v=49ad7d811032"></script>
+    <script defer src="/scripts/home.js?v=63b65ae50fd8"></script>
+    <script defer src="/scripts/drummer.js?v=aa5dbc0ad1fa" data-model="/scripts/partner-v11.js?v=4e7f1066152f"></script>
     <link rel="stylesheet" href="/css/photos.css?v=d1616a6db8e5">
     <script defer src="/scripts/photos.js?v=7b54ffd4aeca"></script>
 
@@ -99,6 +100,11 @@
           }
         });
       })();
+    </script>
+    <link rel="stylesheet" href="/css/drummer.css?v=020abcda9a4a">
+    <link rel="stylesheet" href="/css/drummer-touch.css?v=aec5743aa79e" id="touch-kit" media="(width <= 40em), (any-pointer: coarse)">
+    <script>
+      if (navigator.maxTouchPoints > 0) document.getElementById('touch-kit').media = 'all';
     </script>
 </head>
 
@@ -157,6 +163,46 @@
           <span class="drum-machine__item-key" id="key_cowbell">U</span>
         </button>
       </div>
+      <button type="button" role="switch" aria-checked="false" aria-label="Robo Drummer" aria-describedby="robot-status" id="robodrummer">
+        <span class="robot-control">
+          <span class="robot-track" aria-hidden="true"></span>
+          <span id="robot-status">OFF</span>
+        </span>
+        <span class="robot-wires" aria-hidden="true">
+          <span class="lead lead-r"></span>
+          <span class="lead lead-t"></span>
+          <span class="lead lead-y"></span>
+          <span class="lead lead-u"></span>
+        </span>
+        <svg class="portrait" viewBox="-20 0 128 64" aria-hidden="true">
+          <defs>
+            <g id="a-baton">
+              <path fill="currentColor" stroke="none" d="M-1.175 -6V-14C-1.175 -18 -.82 -20 -.82 -23.35V-25.3H.82V-23.35C.82 -20 1.175 -18 1.175 -14V-6Z"/>
+              <ellipse fill="currentColor" cy="-25.3" rx=".9" ry="1.4" stroke-width="2.25"/>
+              <path d="M0 8.45V6.6" stroke-width="2.35"/>
+              <path d="M-6 -3L-3 -6H3L6 -3V3L3 6H-3L-6 3ZM6 -.75H-.25L-1.25 .25V1.5"/>
+            </g>
+          </defs>
+          <g id="a-head">
+            <path id="a-ears" d="M27 32H23V20M61 32H65V20"/>
+            <path id="a-jaw" d="M31 39V43.5L34 46.5H54L57 43.5V39"/>
+            <path id="a-case" d="M27 39V24H31V20L35 16H53L57 20V24H61V39Z"/>
+            <g id="a-features">
+              <path id="a-eyes" class="lamp" stroke="currentColor"
+                    d="M31 24V28.75A4.5 4.5 0 0 0 40 28.75V24M48 24V28.75A4.5 4.5 0 0 0 57 28.75V24"/>
+              <path id="a-brow" d="M31 24H57M44 24V34.75H46.75"/>
+            </g>
+            <path id="a-perk" opacity="0" transform="translate(23 20)" d="M-5.66 -5.66L-9.19 -9.19M0 -8V-13M5.66 -5.66L9.19 -9.19"/>
+          </g>
+          <g id="a-zs">
+            <path d="M58 10H63L58 15H63" opacity="0"/>
+            <path d="M68 -2H75L68 5H75" opacity="0"/>
+          </g>
+          <g id="a-left" transform="translate(10 47) rotate(13)"><use href="#a-baton"/></g>
+          <g id="a-right" transform="translate(78 47) scale(-1 1) rotate(13)"><use href="#a-baton"/></g>
+        </svg>
+      </button>
+      <span id="robot-announcement" role="status"></span>
     </section>
 
     <div class="article-body">

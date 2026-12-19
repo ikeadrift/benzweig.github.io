@@ -4,11 +4,18 @@
 
   const instruments = new Map();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const keyboardStrip = matchMedia('(width > 40em) and (not (any-pointer: coarse))');
+  const sharedKit = !!document.getElementById('robodrummer') && Howler.usingWebAudio;
+  const viewer = document.querySelector('dialog.viewer');
 
   function flash(element, className) {
     if (reducedMotion.matches) return;
-    // Restart a short animation even on rapid repeated hits.
-    element.classList.add(className);
+    // Only a retrigger needs an animation lookup. Reading immediately
+    // after adding the class forces a synchronous style update.
+    if (!element.classList.contains(className)) {
+      element.classList.add(className);
+      return;
+    }
     for (const animation of element.getAnimations?.() ?? []) {
       if (animation.animationName) animation.currentTime = 0;
     }
@@ -18,7 +25,9 @@
     const key = pad.querySelector('.drum-machine__item-key');
     const glyph = pad.querySelector('svg');
     const name = key.id.slice(4);
-    const sound = new Howl({ src: ['/sounds/' + name + '.wav'] });
+    // The robot kit shares one set of decoded sounds with the manual pads.
+    // Keep Howler ready as a fallback if the kit or a sample fails.
+    const sound = new Howl({ src: ['/sounds/' + name + '.wav'], preload: !sharedKit });
 
     if (!pad.classList.contains('hidden')) {
       pad.addEventListener('animationend', event => {
@@ -32,10 +41,16 @@
     }
 
     function hit(held = false) {
-      show();
-      sound.play();
+      if (pad.disabled) return;
+      const strike = new CustomEvent('drumstrike', {bubbles:true, cancelable:true, detail:name});
+      if (pad.dispatchEvent(strike)) {
+        if (sharedKit && sound.state() === 'unloaded') sound.load();
+        sound.play();
+      }
+      if (pad.classList.contains('hidden') || pad.classList.contains('drum-intro') ||
+          pad.classList.contains('drum-intro-2')) show();
       if (held) key.classList.add('key-pressed-hold');
-      else flash(key, 'sound-played');
+      else if (keyboardStrip.matches && !document.documentElement.hasAttribute('data-touch')) flash(key, 'sound-played');
       flash(glyph, 'sound-played-glyph');
     }
 
@@ -77,7 +92,7 @@
   }
 
   document.addEventListener('keydown', event => {
-    if (event.defaultPrevented || event.repeat || event.isComposing || document.querySelector('dialog[open]') ||
+    if (event.defaultPrevented || event.repeat || event.isComposing || viewer?.open ||
         event.metaKey || event.ctrlKey || event.altKey ||
         event.target.isContentEditable || event.target.matches?.('input, textarea, select')) return;
     instruments.get(event.key.toLowerCase())?.hit(true);
