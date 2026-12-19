@@ -65,12 +65,15 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
     clip-path: inset(50%);
 }
 .robot-track {
+    /* The two thumb positions leave equal gaps at both ends and between them. */
+    --thumb-size: 20px;
+    --thumb-gap: 4px;
+    --travel: calc(var(--thumb-size) + var(--thumb-gap));
     flex: none;
-    width: 56px;
-    height: 28px;
-    padding: 4px;
+    width: calc(2 * var(--travel) + var(--thumb-gap));
+    height: calc(var(--travel) + var(--thumb-gap));
+    padding: var(--thumb-gap);
     border-radius: 1px;
-    --travel: 28px;
 }
 [aria-checked="false"] .robot-track { background: var(--track-off); }
 #robot-status {

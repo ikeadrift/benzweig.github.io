@@ -27,7 +27,7 @@
     flex: none;
 }
 .robot-control { gap: 16px; }
-.robot-track { width: 60px; height: 32px; }
+.robot-track { --thumb-size: 24px; }
 [aria-checked="true"] .robot-track { background: var(--gold); }
 #robot-status {
     position: absolute;
@@ -109,10 +109,8 @@
     gap: calc(15 * var(--unit));
 }
 :root .robot-track {
-    width: calc(56 * var(--unit) + 4px);
-    height: calc(32 * var(--unit));
-    padding: calc(4 * var(--unit));
-    --travel: calc(24 * var(--unit) + 4px);
+    --thumb-size: calc(24 * var(--unit));
+    --thumb-gap: calc(4 * var(--unit));
 }
 :root #robot-status {
     position: static;
