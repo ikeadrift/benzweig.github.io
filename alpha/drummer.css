@@ -5,6 +5,7 @@
     --paper: #fbfbfb;
     --white: white;
     --line: #d0d0d2;
+    --track-off: #abaeb4;
 }
 /* The profile supplies the P3 blue. Keep the other UI colors in the
    same gamut here, leaving the photos and their sampled gradients alone. */
@@ -25,7 +26,11 @@
 }
 /* Mix once with the page so the wire joints stay the same shade. */
 @supports (color: color-mix(in display-p3, black, white)) {
-    :root { --line: color-mix(in var(--ink-space, srgb), var(--ink) 24%, var(--paper)); }
+    :root {
+        --line: color-mix(in var(--ink-space, srgb), var(--ink) 24%, var(--paper));
+        /* A solid track reads heavier than the thin status letters. */
+        --track-off: color-mix(in var(--ink-space, srgb), var(--muted) 86%, var(--paper));
+    }
 }
 body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
 .viewer::after { background-color: var(--white); }
@@ -67,7 +72,7 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
     border-radius: 1px;
     --travel: 24px;
 }
-[aria-checked="false"] .robot-track { background: var(--key-bg); }
+[aria-checked="false"] .robot-track { background: var(--track-off); }
 #robot-status {
     position: static;
     display: block;
@@ -99,6 +104,7 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
     stroke-linecap: round;
 }
 .portrait .lamp { fill: var(--eye-yellow); }
+.portrait #a-perk { stroke: var(--muted); }
 #robodrummer:focus-visible { outline: none; }
 #robodrummer:focus-visible .robot-track { outline: 2px solid var(--accent); outline-offset: 3px; }
 

@@ -153,6 +153,7 @@
     mask-image: linear-gradient(to top, transparent,
         rgb(0 0 0 / .156) 2.5px, rgb(0 0 0 / .844) 7.5px, black 10px);
 }
+:root .lead-y::after { bottom: -14px; }
 :root :not(.paired) > #robodrummer .lead { top: 9px; }
 :root .robot-wires::after,
 :root .lead-u { display: none; }
