@@ -170,15 +170,15 @@
        Override only its keyframed transform. The section must remain the
        containing block for the touch portrait throughout the fade. */
     [data-drum-intro] #robodrummer { transform: none !important; }
-    .paired .drum-machine__item:nth-child(n+4) {
+    .drum-machine__item:nth-child(n+4) {
         transition: transform 80ms, background-color 70ms,
-                    border-color 135ms ease var(--lag), color 150ms ease calc(var(--lag) + 50ms);
+                    border-color 135ms ease var(--lag);
     }
     .drum-machine__item:nth-child(n+4) .drum-machine__item-glyph {
         /* Accelerate with the approaching terminal. Keep the strike wiggle
            on transform so it can play independently during a handoff. */
         transform: translateZ(0);
-        transition: translate 235ms cubic-bezier(.36,0,.23,1) calc(var(--lag) + 20ms);
+        transition: var(--ink-fade), translate 235ms cubic-bezier(.36,0,.23,1) calc(var(--lag) + 20ms);
     }
 }
 

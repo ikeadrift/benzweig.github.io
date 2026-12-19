@@ -134,6 +134,7 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
 }
 .portrait .lamp { fill: var(--eye-yellow); }
 .portrait #a-perk { stroke: var(--gold); }
+.portrait #a-zs { stroke: var(--muted); }
 #robodrummer:focus-visible { outline: none; }
 #robodrummer:focus-visible .robot-track { outline: 2px solid var(--accent); outline-offset: 3px; }
 html[data-pointer-focus] :is(button, a[href]):focus,
@@ -145,6 +146,17 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
     pointer-events: none;
 }
 .paired .drum-machine__item:disabled.lit { --dot: var(--gold); }
+/* Interpolate the two inks in the display's RGB space. Only the switch
+   animates this percentage. A manual press still gets white immediately. */
+@property --paired-ink {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+}
+.paired .drum-machine__item:disabled .drum-machine__item-glyph { --paired-ink: 100%; }
+.drum-machine__item:nth-child(n+4):not(:active, .drum-machine__item--touched, :has(.key-pressed-hold)) .drum-machine__item-glyph {
+    fill: color-mix(in var(--ink-space, srgb), var(--manual-ink, var(--accent)), var(--gold) var(--paired-ink, 0%));
+}
 .paired :disabled .drum-machine__item-key { background: transparent; }
 .drum-machine__item:nth-child(n+4) .drum-machine__item-key::before {
     content: "";
@@ -236,9 +248,9 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
 .lead-t, .drum-machine__item--open { --index: 1; }
 .lead-y, .drum-machine__item--cymbal { --index: 2; }
 .lead-u, .drum-machine__item--cowbell { --index: 3; }
-#robodrummer { --head-offset: 0px; }
-#robodrummer[data-pose="sleep"] { --head-offset: 3px; }
-#robodrummer[data-pose="listen"] { --head-offset: -1px; }
+#robodrummer { --head-offset: -1px; }
+#robodrummer[data-pose="sleep"] { --head-offset: 1.5px; }
+#robodrummer[data-pose="listen"] { --head-offset: -2px; }
 .lead-t::after {
     /* Anchor the gradient to the head end, even mid-reversal. */
     bottom: calc(var(--head-clearance) - var(--head-offset));
@@ -262,6 +274,10 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
     }
     .paired .lead, .paired .drum-machine__item:nth-child(n+4) {
         --lag: calc(var(--index) * var(--wire-step));
+    }
+    .drum-machine__item:nth-child(n+4) .drum-machine__item-glyph {
+        --ink-fade: --paired-ink 135ms ease-in-out calc(var(--lag) + 25ms);
+        transition: var(--ink-fade);
     }
     .lead::before, .lead::after {
         --plug-motion: 170ms cubic-bezier(.3,0,.2,1) var(--lag);
@@ -317,6 +333,7 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
         font-size: .89em;
     }
     html:not([data-touch]) .paired .drum-machine__item:disabled { color: var(--gold); }
+    html:not([data-touch]) .drum-machine__item--cowbell { --manual-ink: var(--gold); }
     html:not([data-touch]) .paired :disabled:not(.drum-machine__item--cowbell) .drum-machine__item-key {
         color: var(--muted);
     }
@@ -333,9 +350,6 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
     }
 
     @media (prefers-reduced-motion: no-preference) {
-        html:not([data-touch]) .paired .drum-machine__item:nth-child(n+4) .drum-machine__item-glyph {
-            transition: color 150ms ease calc(var(--lag) + 50ms);
-        }
         /* Only the handoff should stagger. Manual strikes and releases
            inherit the same 70ms transition as Q from the kit. */
         html:not([data-touch]) .paired .drum-machine__item:nth-child(n+4) .drum-machine__item-key {

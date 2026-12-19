@@ -31,7 +31,7 @@ function createFace(root, audio) {
   const features=get('features'), shell=get('case')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const pose = {
-    sleep:[3,-8,0,-4,-4,106,106,47,47],
+    sleep:[2,-8,0,-4,-4,106,106,46,46],
     idle:[0,0,1,0,0,13,13,47,47],
     listen:[-1.1,-8.5,1.12,6.2,0.9,-10,17,45,48],
     play:[0,0,1,0,0,24,22,46,46]
