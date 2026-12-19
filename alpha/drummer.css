@@ -79,6 +79,11 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
     color: var(--muted);
     font: 16px/1 "Lars Mono", monospace;
     white-space: nowrap;
+    /* Center the visible capitals and digits on the switch. */
+    text-box: trim-both cap alphabetic;
+}
+@supports not (text-box: trim-both cap alphabetic) {
+    #robot-status { translate: 0 -.05em; }
 }
 
 .robot-track::before {
@@ -170,9 +175,7 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
 }
 .robot-wires::after {
     left: calc(var(--first) + 2 * var(--pitch));
-    width: var(--bell-span, var(--pitch));
-    transform-origin: left;
-    transform: scaleX(0);
+    width: calc(var(--bell-span, var(--pitch)) + .5px);
 }
 .lead {
     position: absolute;
@@ -215,9 +218,9 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
 }
 .paired .lead { top: 0; }
 .paired .lead::before { transform: scale(0); }
-.lead-u { opacity: 0; }
+.robot-wires::after, .lead-u { opacity: 0; }
+.paired:has(.drum-machine__item--cowbell:not(.hidden)) .robot-wires::after,
 .paired:has(.drum-machine__item--cowbell:not(.hidden)) .lead-u { opacity: 1; }
-.paired:has(.drum-machine__item--cowbell:not(.hidden)) .robot-wires::after { transform: scaleX(1); }
 
 @media (prefers-reduced-motion: no-preference) {
     /* Each cable reaches its key just as the dot appears. */
@@ -229,7 +232,8 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
     }
     .lead { transition: top 170ms cubic-bezier(.3,0,.2,1) var(--lag); }
     .lead::before { transition: transform 90ms ease-in calc(var(--lag) + 45ms); }
-    .robot-wires::after { transition: transform 130ms ease-out; }
+    /* Bring the whole branch in together on the first cowbell hit. */
+    .paired .robot-wires::after, .paired .lead-u { transition: opacity 80ms ease-out; }
     .drum-machine__item:nth-child(n+4) .drum-machine__item-key::before {
         transition: opacity 90ms ease var(--lag), transform 110ms ease var(--lag);
     }
@@ -277,6 +281,8 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
     html:not([data-touch]) .paired :disabled:not(.drum-machine__item--cowbell) .drum-machine__item-key {
         color: var(--muted);
     }
+    /* U is a text key. The other letters have separate SVG outlines. */
+    html:not([data-touch]) .paired #key_cowbell { font-size: 0; }
     html:not([data-touch]) .paired :disabled .drum-machine__item-key {
         box-shadow: inset 0 0 0 1px var(--line);
         transform: none;

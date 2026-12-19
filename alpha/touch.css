@@ -3,6 +3,7 @@
 .drum-machine__section {
     --spare: 48px;
     --pad-gap: 14px;
+    --bell-width: 32px;
     --row-gap: 16px;
     --middle: calc((100% - var(--spare)) / 2);
     --pitch: calc((100% - var(--spare) + var(--pad-gap)) / 3);
@@ -42,7 +43,7 @@
 .robot-wires {
     --pitch: inherit;
     --first: calc(var(--middle) - var(--pitch));
-    --bell-x: calc(100% - var(--spare) + var(--pad-gap) + 16px);
+    --bell-x: calc(100% - var(--spare) + var(--pad-gap) + var(--bell-width) / 2);
     --bell-span: calc(var(--bell-x) - var(--middle) - var(--pitch));
     --wire-clearance: 14px;
     --head-clearance: 1px;
@@ -56,7 +57,7 @@
     position: absolute;
     top: 0;
     left: calc(100% + var(--pad-gap));
-    width: 32px;
+    width: var(--bell-width);
     height: calc((100% - var(--row-gap)) / 2);
     border: 0;
 }
@@ -89,6 +90,7 @@
     --unit: min(1px, .24vw);
     --spare: calc(79 * var(--unit));
     --pad-gap: calc(14 * var(--unit));
+    --bell-width: calc(var(--spare) - var(--pad-gap));
     --row-gap: calc(16 * var(--unit));
     --reach: 19px;
     --under-wire: 55px;
@@ -114,7 +116,8 @@
 }
 :root #robot-status {
     position: static;
-    font-size: clamp(11px, 13 * var(--unit), 12px);
+    /* Lars Mono advances .6em. Leave the wrist clear of the longest label. */
+    font-size: clamp(11px, 156 * var(--unit) / var(--status-chars, 3), 16px);
 }
 :root #robodrummer .portrait {
     left: calc(var(--middle) + var(--pitch));
@@ -123,7 +126,6 @@
     height: 48px;
 }
 :root .paired .drum-machine__item--cowbell:not(.hidden) {
-    width: calc(var(--spare) - var(--pad-gap));
     height: 100%;
     top: 0;
     bottom: auto;
@@ -141,8 +143,8 @@
 :root .paired :disabled:not(.drum-machine__item--cowbell) .drum-machine__item-glyph {
     translate: 0 8.5px;
 }
-/* One short run ending at the cymbal. Reflect only the wires when the
-   switch is above the kit, keeping the actual artwork upright. */
+/* Reflect only the wires when the switch is above the kit. The cowbell
+   branch continues past the cymbal from the same junction. */
 :root .robot-wires { top: var(--under-wire); }
 :root .robot-wires { overflow: visible; }
 :root .robot-wires::before,
@@ -155,8 +157,6 @@
 }
 :root .lead-y::after { bottom: -14px; }
 :root :not(.paired) > #robodrummer .lead { top: 9px; }
-:root .robot-wires::after,
-:root .lead-u { display: none; }
 
 @media (height < 42em) {
     .content:has(#robodrummer) { gap: 1.3em; }

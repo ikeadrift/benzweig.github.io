@@ -437,6 +437,7 @@ function updateStatus(){
     : player || pending.length ? 'LISTENING...' : 'WAITING...');
   if(status.textContent===text) return;
   status.textContent=text;
+  status.style.setProperty('--status-chars',text.length);
   status.toggleAttribute('data-notice',!!notice);
   // Announce download issues without reading every BPM change aloud.
   const message = notice==='RETRY' ? 'Robo Drummer could not load. Switch on to retry.'
