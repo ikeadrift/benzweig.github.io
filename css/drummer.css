@@ -31,7 +31,10 @@
 }
 body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
 .viewer::after { background-color: var(--white); }
-.drum-machine__item--cowbell { color: var(--gold); }
+.drum-machine__item--cowbell { color: var(--accent); }
+.drum-machine__item .drum-machine__item-key:where(:not(.key-pressed-hold)) {
+    color: var(--muted);
+}
 .drum-machine__section {
     --wire-step: 48ms;
     --dot-size: 8px;
@@ -190,7 +193,7 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
     --reply-fade: 22ms ease-out;
 }
 .drum-machine__item:nth-child(n+4):not(:active, .drum-machine__item--touched, :has(.key-pressed-hold)) .drum-machine__item-glyph {
-    fill: color-mix(in var(--ink-space, srgb), var(--manual-ink, var(--accent)), var(--robot-ink) var(--paired-ink, 0%));
+    fill: color-mix(in var(--ink-space, srgb), var(--accent), var(--robot-ink) var(--paired-ink, 0%));
 }
 .drum-machine__item:nth-child(n+4) .drum-machine__item-key::before {
     content: "";
@@ -392,13 +395,6 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
     html:not([data-touch]) .drum-machine__item-key:is(.key-pressed-hold, .sound-played)::after {
         visibility: hidden;
     }
-    html:not([data-touch]) .paired .drum-machine__item:disabled { color: var(--gold); }
-    html:not([data-touch]) .drum-machine__item--cowbell { --manual-ink: var(--gold); }
-    html:not([data-touch]) .paired :disabled:not(.drum-machine__item--cowbell) .drum-machine__item-key {
-        color: var(--muted);
-    }
-    /* U is a text key. The other letters have separate SVG outlines. */
-    html:not([data-touch]) .paired #key_cowbell { color: transparent; }
     html:not([data-touch]) .paired :disabled .drum-machine__item-key {
         --key-opening: 1;
         transform: none;
