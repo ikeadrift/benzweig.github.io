@@ -360,11 +360,11 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
         --pulse-in: 100%;
         --pulse-out: 100%;
         --pulse-at: var(--lag);
-        --pulse-ease: cubic-bezier(.32, 0, .38, 1);
-        --rise-time: 96ms;
+        --pulse-ease: cubic-bezier(.26, 0, .34, 1);
+        --rise-time: 80ms;
         --pair-fade: var(--rise-time) var(--pulse-ease) var(--pulse-at);
         --rise: 0s;
-        --fall: 120ms var(--pulse-ease) calc(var(--pulse-at) + var(--rise-time) + 24ms);
+        --fall: 104ms cubic-bezier(.22, 0, .32, 1) calc(var(--pulse-at) + var(--rise-time) + 8ms);
     }
     .lead::before, .lead::after {
         --plug-motion: var(--wire-time) cubic-bezier(.3,0,.2,1) var(--lag);
