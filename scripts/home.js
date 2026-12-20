@@ -5,6 +5,7 @@
   const instruments = new Map();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const keyboardStrip = matchMedia('(width > 40em) and (not (any-pointer: coarse))');
+  const hasKeycaps = () => keyboardStrip.matches && !document.documentElement.hasAttribute('data-touch');
   const sharedKit = !!document.getElementById('robodrummer') && Howler.usingWebAudio;
   const viewer = document.querySelector('dialog.viewer');
   const kit = document.querySelector('.drum-machine__section');
@@ -88,7 +89,7 @@
     function hit(held = false) {
       if (pad.disabled) {
         if (pad.classList.contains('hidden') || reducedMotion.matches) return;
-        const desktop = keyboardStrip.matches && !document.documentElement.hasAttribute('data-touch');
+        const desktop = hasKeycaps();
         shake?.cancel();
         shake = (desktop ? key : pad).animate(shakeFrames, 185);
         if (kit) hintAfter(shake, desktop);
@@ -103,8 +104,11 @@
       if (pad.classList.contains('hidden') || pad.classList.contains('drum-intro') ||
           pad.classList.contains('drum-intro-2')) show();
       if (held) key.classList.add('key-pressed-hold');
-      else if (keyboardStrip.matches && !document.documentElement.hasAttribute('data-touch')) flash(key, 'sound-played');
-      flash(glyph, 'sound-played-glyph');
+      // The touch layout already depresses the whole pad on a manual hit.
+      if (hasKeycaps()) {
+        if (!held) flash(key, 'sound-played');
+        flash(glyph, 'sound-played-glyph');
+      }
     }
 
     const fingers = new Set();

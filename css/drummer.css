@@ -164,8 +164,18 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
     transform: none;
 }
 .paired .drum-machine__item:disabled.lit { --dot: var(--gold); }
-/* Separate the switch stagger from the flash on each scheduled hit. */
+/* Keep the handoff, gold sweep and actual notes independent. */
 @property --paired-ink {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+}
+@property --pulse-in {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+}
+@property --pulse-out {
     syntax: "<percentage>";
     inherits: false;
     initial-value: 0%;
@@ -181,7 +191,9 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
     initial-value: 0;
 }
 .drum-machine__item:nth-child(n+4) .drum-machine__item-glyph {
-    --robot-ink: color-mix(in var(--ink-space, srgb), var(--waiting-ink), var(--gold) var(--reply-ink, 0%));
+    --pulse: calc(var(--pulse-in, 0%) - var(--pulse-out, 0%));
+    --robot-ink: color-mix(in var(--ink-space, srgb), var(--waiting-ink),
+                          var(--gold) max(var(--pulse), var(--reply-ink, 0%)));
 }
 .paired .drum-machine__item:disabled .drum-machine__item-glyph {
     --paired-ink: 100%;
@@ -305,21 +317,43 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
 
 @media (prefers-reduced-motion: no-preference) {
     #robodrummer[data-pose="sleep"] { --pose-time: 530ms; }
+    .drum-machine__section {
+        --wire-time: 170ms;
+        --last-wire: 2;
+        --sweep-at: calc(var(--last-wire) * var(--wire-step) + var(--wire-time) + 12ms);
+    }
+    .drum-machine__section:has(.drum-machine__item--cowbell:not(.hidden)) { --last-wire: 3; }
     /* Each cable reaches its key just as the dot appears. */
     .lead, .drum-machine__item:nth-child(n+4) {
         --lag: calc((2 - min(2, var(--index))) * var(--wire-step));
     }
     .paired .lead, .paired .drum-machine__item:nth-child(n+4) {
         --lag: calc(var(--index) * var(--wire-step));
+        --contact: calc(var(--lag) + var(--wire-time) / 2);
     }
     .drum-machine__item:nth-child(n+4) .drum-machine__item-glyph {
-        /* Finish unplugging before resetting a still-lit glyph. */
-        --ink-fade: --paired-ink 135ms ease-in-out calc(var(--lag) + 25ms),
-                    --reply-ink var(--reply-fade, 0s linear calc(var(--lag) + 160ms));
+        /* Reset the gold only after the glyph has returned to manual blue. */
+        --reset-ink: 0s linear calc(var(--lag) + 160ms);
+        --ink-fade: --paired-ink var(--pair-fade, 135ms ease-in-out calc(var(--lag) + 25ms)),
+                    --pulse-in var(--rise, var(--reset-ink)),
+                    --pulse-out var(--fall, var(--reset-ink)),
+                    --reply-ink var(--reply-fade, var(--reset-ink));
         transition: var(--ink-fade);
     }
+    .paired .drum-machine__item:disabled .drum-machine__item-glyph {
+        /* Repeat the wire stagger after the last visible glyph has gone gray.
+           Both transitions finish at 100%, leaving only real hits visible. */
+        --pulse-in: 100%;
+        --pulse-out: 100%;
+        --pulse-at: calc(var(--sweep-at) + var(--lag));
+        /* Ease into and out of the brief hold at full gold. */
+        --pulse-ease: cubic-bezier(.32, 0, .38, 1);
+        --rise-time: 96ms;
+        --rise: var(--rise-time) var(--pulse-ease) var(--pulse-at);
+        --fall: 210ms var(--pulse-ease) calc(var(--pulse-at) + var(--rise-time) + 36ms);
+    }
     .lead::before, .lead::after {
-        --plug-motion: 170ms cubic-bezier(.3,0,.2,1) var(--lag);
+        --plug-motion: var(--wire-time) cubic-bezier(.3,0,.2,1) var(--lag);
         transition: top var(--plug-motion), margin-bottom var(--plug-motion),
                     bottom var(--pose-time, 180ms) cubic-bezier(.18,.7,.24,1);
     }
@@ -329,8 +363,8 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
         transition: opacity 90ms ease var(--lag), transform 110ms ease var(--lag);
     }
     .paired .drum-machine__item:disabled .drum-machine__item-key::before {
-        transition: opacity 65ms ease calc(var(--lag) + 85ms),
-                    transform 190ms cubic-bezier(.22,1.6,.36,1) calc(var(--lag) + 85ms);
+        transition: opacity 65ms ease var(--contact),
+                    transform 190ms cubic-bezier(.22,1.6,.36,1) var(--contact);
     }
 }
 
