@@ -317,12 +317,7 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
 
 @media (prefers-reduced-motion: no-preference) {
     #robodrummer[data-pose="sleep"] { --pose-time: 530ms; }
-    .drum-machine__section {
-        --wire-time: 170ms;
-        --last-wire: 2;
-        --sweep-at: calc(var(--last-wire) * var(--wire-step) + var(--wire-time) + 12ms);
-    }
-    .drum-machine__section:has(.drum-machine__item--cowbell:not(.hidden)) { --last-wire: 3; }
+    .drum-machine__section { --wire-time: 170ms; }
     /* Each cable reaches its key just as the dot appears. */
     .lead, .drum-machine__item:nth-child(n+4) {
         --lag: calc((2 - min(2, var(--index))) * var(--wire-step));
@@ -341,15 +336,14 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
         transition: var(--ink-fade);
     }
     .paired .drum-machine__item:disabled .drum-machine__item-glyph {
-        /* Repeat the wire stagger after the last visible glyph has gone gray.
-           Both transitions finish at 100%, leaving only real hits visible. */
+        /* The switch fades blue straight into gold as each wire starts. */
         --pulse-in: 100%;
         --pulse-out: 100%;
-        --pulse-at: calc(var(--sweep-at) + var(--lag));
-        /* Ease into and out of the brief hold at full gold. */
+        --pulse-at: var(--lag);
         --pulse-ease: cubic-bezier(.32, 0, .38, 1);
         --rise-time: 96ms;
-        --rise: var(--rise-time) var(--pulse-ease) var(--pulse-at);
+        --pair-fade: var(--rise-time) var(--pulse-ease) var(--pulse-at);
+        --rise: 0s;
         --fall: 210ms var(--pulse-ease) calc(var(--pulse-at) + var(--rise-time) + 36ms);
     }
     .lead::before, .lead::after {
