@@ -165,7 +165,8 @@ function createFace(root, audio) {
     if(locked){
       const follow=1-Math.exp(-delta/110)
       fast=mix(fast,smooth((bpm-106)/86),follow)
-      half=mix(half,0.84*smooth((bpm-136)/47),follow)
+      // Keep nods on the quarter in three so they don't alternate across bars.
+      half=mix(half,clock.meter14===3?0:0.84*smooth((bpm-136)/47),follow)
     }
     nodWeight=mix(nodWeight,locked?1:0,1-Math.exp(-delta/90))
     const asleep=mode==='sleep', attentive=mode==='listen'
@@ -427,12 +428,25 @@ if (!audio) toggle.disabled=true;
 
 function updateStatus(){
   const notice = !active && loadState==='failed' ? 'RETRY' : active && !engine ? 'LOADING...' : '';
-  const text = notice || (!active ? 'OFF' : face.playing && player?.period
+  const playing = active && !notice && face.playing && player?.period;
+  const label = notice || (!active ? 'OFF' : playing
     ? Math.round(60/player.period)+' BPM' : 'LISTENING...');
+  const triple = playing && player.meter14===3;
+  const text = triple ? label+' ¾' : label;
   if(status.textContent===text) return;
-  status.textContent=text;
+  if(triple){
+    const fraction=document.createElement('span');
+    fraction.className='meter';
+    fraction.textContent='¾';
+    fraction.setAttribute('aria-hidden','true');
+    status.replaceChildren(label+' ',fraction);
+    status.setAttribute('aria-label',label+', three four time');
+  }else{
+    status.textContent=label;
+    status.removeAttribute('aria-label');
+  }
   status.toggleAttribute('data-ellipsis',text.endsWith('...'));
-  status.style.setProperty('--status-chars',text.length);
+  status.style.setProperty('--status-chars',triple ? label.length+3 : label.length);
   status.toggleAttribute('data-notice',!!notice);
   // Announce download issues without reading every BPM change aloud.
   const message = notice==='RETRY' ? 'Robo Drummer could not load. Switch on to retry.'
@@ -619,6 +633,8 @@ function tap(name,time){
   if(!player){
     player=new engine.model.ExpressiveDrummer({
       seed:crypto.getRandomValues(new Uint32Array(1))[0],
+      meter:'auto',
+      feel:'hybrid',
       variation:'wild',
       accents:true,
       bellLift:1,

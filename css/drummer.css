@@ -100,6 +100,12 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
     /* Center the visible capitals and digits on the switch. */
     text-box: trim-both cap alphabetic;
 }
+#robot-status .meter {
+    font-family: "Lars", "Helvetica Neue", sans-serif;
+    font-size: 1.2em;
+    line-height: 0;
+    vertical-align: -.055em;
+}
 @supports not (text-box: trim-both cap alphabetic) {
     #robot-status { translate: 0 -.05em; }
 }
