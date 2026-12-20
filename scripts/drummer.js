@@ -33,7 +33,7 @@ function createFace(root, audio) {
   const pose = {
     sleep:[2,-8,0,-4,-4,106,106,46,46],
     idle:[0,0,1,0,0,13,13,47,47],
-    listen:[-1.1,-8.5,1.12,6.2,0.9,-10,17,45,48],
+    listen:[-1.1,-8.5,1.082,6.2,0.9,-10,17,45,48],
     play:[0,0,1,0,0,24,22,46,46]
   }
   const frames = pose.sleep.slice()
@@ -58,29 +58,28 @@ function createFace(root, audio) {
   }
   const move = (el,v) => attr(el,'transform',v)
   // A short outward wipe. The center leads the mirrored pair by about one frame.
-  let signalAt=-Infinity, signalSpan=1, signalTop=Infinity
-  function emit(at,span){
-    if(at<signalAt+signalSpan+40) return
+  let signalAt=-Infinity, signalSpan=1, signalTop=Infinity, followHead=false
+  function emit(at,span,follow){
     signalAt=at
     signalSpan=span
     signalTop=Infinity
+    followHead=follow
   }
-  function sweep(now,height){
+  function sweep(now,tip,y){
     const t=(now-signalAt)/signalSpan
     if(t<=0||t>=1){
       attr(perk,'opacity',0)
       return
     }
     // Leave the light at its high point while the antenna springs back down.
-    signalTop=Math.min(signalTop,height)
-    const lift=height-signalTop
+    const offset=followHead ? 0 : y
+    signalTop=Math.min(signalTop,tip+offset)
+    move(perk,'translate('+leftTipX+' '+(signalTop-offset).toFixed(2)+')')
     const outer=smooth(t/0.36), inner=smooth((t-0.55)/0.39)
     const wingOut=smooth((t-0.06)/0.36), wingIn=smooth((t-0.61)/0.39)
-    const a=mix(5.66,9.19,wingIn), b=mix(5.66,9.19,wingOut)
-    const low=(-a-lift).toFixed(2), high=(-b-lift).toFixed(2)
-    const x=a.toFixed(2), end=b.toFixed(2)
-    const mid='M0 '+(-8-5*inner-lift).toFixed(2)+'V'+(-8-5*outer-lift).toFixed(2)
-    attr(perk,'d','M-'+x+' '+low+'L-'+end+' '+high+mid+'M'+x+' '+low+'L'+end+' '+high)
+    const x=((8+5*wingIn)*Math.SQRT1_2).toFixed(2), end=((8+5*wingOut)*Math.SQRT1_2).toFixed(2)
+    const mid='M0 -'+(8+5*inner).toFixed(2)+'V-'+(8+5*outer).toFixed(2)
+    attr(perk,'d','M-'+x+' -'+x+'L-'+end+' -'+end+mid+'M'+x+' -'+x+'L'+end+' -'+end)
     attr(perk,'opacity',1)
   }
   const instrument = {closed:'r',open:'t',cymbal:'y',cowbell:'u'}
@@ -88,20 +87,64 @@ function createFace(root, audio) {
   let hits=[], beat=0, fast=0, half=0, nodWeight=0, hasClock=false, frame
   let state='sleep', clock=null, visible=true
   let previous, shown, release
+  const heard=[]
+  let lastTap=-Infinity, perkAt=-Infinity, reaction=null
   root.dataset.pose=state
 
   function request(){
     if (!frame && visible && !document.hidden) frame=requestAnimationFrame(draw)
   }
   function setAwake(awake){
+    lastTap=-Infinity
     state=awake?'idle':'sleep'
     request()
+  }
+  function clearReactions(){
+    heard.length=0
+    perkAt=-Infinity
+    reaction=null
+  }
+  // A live input can arrive before the model loads or cause a return to listening.
+  // Only the original input gets a gesture, never the model's queued replay.
+  function react(name,at){
+    const gap=at-lastTap
+    lastTap=at
+    if(state!=='listen'||reduced.matches) return
+    if(gap>1260 && at-signalAt>650){
+      perkAt=at
+      emit(at+27,414,true)
+    }
+    heard.push({name,at})
+    request()
+  }
+  function pulseSum(now,name,rise,hold,fall,delay=0){
+    // Combine rolls without stacking multiple full-strength displacements.
+    let rest=1
+    for(const hit of heard) if(hit.name===name)
+      rest*=1-pulse(now-hit.at-delay,rise,hold,fall)
+    return 1-rest
+  }
+  function listenMotion(now){
+    while(heard.length && now-heard[0].at>=580) heard.shift()
+    if(!heard.length) return null
+    const kick=pulseSum(now,'kick',66,8,200)-.127*pulseSum(now,'kick',75,0,138,232)
+    const snap=pulseSum(now,'snare',47,12,167)-.16*pulseSum(now,'snare',69,0,108,182)
+    const echo=pulseSum(now,'snare',65,0,163,44)
+    const clap=pulseSum(now,'clap',58,44,217)
+    const up=pulse(now-perkAt,108,44,355)
+    return {
+      x:-.42*up, y:2.94*kick-1.18*clap-.72*up,
+      tilt:-1.78*snap-1.3*up+.92*kick,
+      earL:5.9*snap+2.44*up-.78*kick, earR:1.22*clap+.88*echo,
+      dip:.51*kick-.24*clap, opening:.05*up+.177*clap-.089*kick
+    }
   }
   function stop(){
     // Keep the pose we actually drew, including the nod and any stroke in flight.
     // A cancelled cue must never fire, even if its windup was already visible.
     if(shown && !reduced.matches) release={from:shown, previous}
     previous=shown=null
+    clearReactions()
     hasClock=false
     nodWeight=0
     clock=null
@@ -115,6 +158,7 @@ function createFace(root, audio) {
     request()
   }
   function firstHit(){
+    heard.length=0
     state='play'
     request()
   }
@@ -128,7 +172,10 @@ function createFace(root, audio) {
   function draw(now){
     frame=0
     const still=reduced.matches
-    if(still) previous=shown=release=null
+    if(still){
+      previous=shown=release=null
+      clearReactions()
+    }
     const seconds=audio.currentTime
     const delta=Math.max(0,Math.min(100,now-last))
     last=now
@@ -151,11 +198,9 @@ function createFace(root, audio) {
       h.at=now+(h.time-seconds)*1000-34
     }
     if(state!==mode){
-      if(mode==='sleep'){
+      if(mode==='sleep' && state==='idle'){
         wake=now
-        emit(now+48,322)
-      }else if(state==='listen'&&!locked){
-        emit(now+70,430)
+        emit(now+48,322,false)
       }
       mode=state
       root.dataset.pose=mode
@@ -192,25 +237,17 @@ function createFace(root, audio) {
         y+=0.46*breath
         tilt+=0.32*breath
         opening*=1-pulse((age+2280)%3710,50,38,100)
-      }else{
+      }else if(!attentive){
         // Keep the live quarter-note clock. Gradually lean into every other beat at fast tempos.
         const ms=period*1000 || 600
         const phase=beat-13/ms
         const roll=Math.PI*(phase-0.09)
         const bob=t=>mix(nod(t,0.64),nod(t/2,0.58),half)
-        const weight=nodWeight*(attentive ? 0.43 : 1)*(1-0.18*fast)
+        const weight=nodWeight*(1-0.18*fast)
         y+=weight*(5.8*bob(phase)-2.35)
         dip=0.62*weight*(1.45*bob(phase-18/ms)-0.55)
-        tilt+=nodWeight*(attentive ? 1.18 : 1.65)*Math.cos(roll)
-        x=nodWeight*(attentive ? 0.4 : 0.64)*Math.sin(roll+0.62)
-        if(attentive){
-          const pairAge=((beat%2+2)%2)*ms
-          const flash=hasClock ? pulse(pairAge,58,37,Math.min(265,ms*0.52)) : wave(age,640)
-          if(hasClock&&pairAge<100) emit(now-pairAge,Math.min(256,52+ms*0.55))
-          tilt-=1.85*flash
-          opening+=0.07*flash
-          earL+=3*flash
-        }
+        tilt+=nodWeight*1.65*Math.cos(roll)
+        x=nodWeight*0.64*Math.sin(roll+0.62)
       }
       y-=4.3*pop
       opening+=0.24*pop
@@ -252,6 +289,20 @@ function createFace(root, audio) {
           heights[i]=rebound('heights',i,heights[i])
         }
         if(t===1) release=null
+      }
+      // Ease out only the last visible reaction. The first scheduled stroke
+      // and the playing clock still land at full strength, on time.
+      if(attentive) reaction=listenMotion(now)
+      if(reaction){
+        const amount=attentive ? 1 : 1-smooth(age/100)
+        x+=amount*reaction.x
+        y+=amount*reaction.y
+        tilt+=amount*reaction.tilt
+        dip+=amount*reaction.dip
+        earL+=amount*reaction.earL
+        earR+=amount*reaction.earR
+        opening+=amount*reaction.opening
+        if(!amount) reaction=null
       }
       for(const h of hits) {
         const t=now-h.at
@@ -301,8 +352,7 @@ function createFace(root, audio) {
     const ledge=(Math.min(lid,24)+dip).toFixed(2)
     attr(shell,'d','M27 39V'+ledge+'H31V20L35 16H53L57 20V'+ledge+'H61V39Z')
     if(still||asleep) signalAt=-Infinity
-    sweep(now,y+Number(leftTipY))
-    move(perk,'translate('+leftTipX+' '+leftTipY+')')
+    sweep(now,20-earL,y)
     function wrist(el,i) {
       const angle=angles[i]
       const arc=Math.sin(Math.PI*clamp((angle-16)/78))**2
@@ -337,7 +387,7 @@ function createFace(root, audio) {
   document.addEventListener('visibilitychange',request)
   reduced.addEventListener('change',request)
   draw(start)
-  return {setAwake,listen,cue,stop,firstHit,get playing(){return state==='play'}}
+  return {setAwake,listen,react,cue,stop,firstHit,get playing(){return state==='play'}}
 }
 
 // Each tap has a pitched body and short overtones. The kit's cowbell
@@ -684,15 +734,15 @@ kit.addEventListener('drumstrike',event=>{
   Howler._autoSuspend?.();
   if(active || kitSession) resetSleepTimer();
   if(!active) return;
+  const at=performance.now();
   if(!engine){
     // Let the ordinary pads sound immediately during a cold model download.
     pending.push([name,time]);
     if(pending.length>96) pending.shift();
     face.listen();
     updateStatus();
-    return;
-  }
-  tap(name,time);
+  }else tap(name,time);
+  face.react(name,at);
 });
 
 function enable(value,userInitiated=true){
