@@ -104,7 +104,17 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
     font-family: "Lars", "Helvetica Neue", sans-serif;
     font-size: 1.2em;
     line-height: 0;
-    vertical-align: -.055em;
+    vertical-align: -.067em;
+}
+@supports (text-box: trim-both cap alphabetic) and (margin-block-end: 1cap) {
+    @media (min-resolution: 2dppx) {
+        /* Anchor the baseline to the track center before pixel rounding.
+           Move down just under half a cap to optically center Lars Mono. */
+        #robot-status {
+            margin-block-end: 1cap;
+            translate: 0 var(--status-baseline, .475cap);
+        }
+    }
 }
 @supports not (text-box: trim-both cap alphabetic) {
     #robot-status { translate: 0 -.05em; }
@@ -304,7 +314,8 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
 .lead-y, .drum-machine__item--cymbal { --index: 2; }
 .lead-u, .drum-machine__item--cowbell { --index: 3; }
 #robodrummer { --head-offset: -1px; }
-#robodrummer[data-pose="sleep"] { --head-offset: 1.5px; }
+#robodrummer[data-pose="sleep"] { --head-offset: -1.5px; }
+#robodrummer[data-pose="play"] { --head-offset: -4px; }
 #robodrummer[data-pose="listen"] { --head-offset: -2px; }
 .lead-t::after {
     /* Anchor the gradient to the head end, even mid-reversal. */

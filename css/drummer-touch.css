@@ -99,6 +99,8 @@
 }
 :root #robot-status {
     position: static;
+    /* Lift the label slightly beside the taller touch switch. */
+    --status-baseline: .45cap;
     /* Lars Mono advances .6em. Leave the wrist clear of the longest label. */
     font-size: clamp(11px, 156 * var(--unit) / var(--status-chars, 3), 16px);
 }
@@ -130,7 +132,7 @@
     mask-image: linear-gradient(to top, transparent,
         rgb(0 0 0 / .156) 2.5px, rgb(0 0 0 / .844) 7.5px, black 10px);
 }
-:root .lead-y::after { bottom: calc(-14px + var(--head-offset)); }
+:root .lead-y::after { bottom: calc(-17px + var(--head-offset)); }
 :root :not(.paired) > #robodrummer .lead { --tip: 9px; }
 
 @media (height < 42em) {

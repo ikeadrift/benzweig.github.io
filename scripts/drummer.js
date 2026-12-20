@@ -31,14 +31,14 @@ function createFace(root, audio) {
   const features=get('features'), shell=get('case')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const pose = {
-    sleep:[2,-8,0,-4,-4,106,106,46,46],
+    sleep:[-2,-8,0,-4,-4,106,106,42,42],
     idle:[0,0,1,0,0,13,13,47,47],
     listen:[-1.1,-8.5,1.082,6.2,0.9,-10,17,45,48],
-    play:[0,0,1,0,0,24,22,46,46]
+    play:[-4,0,1,0,0,24,22,42,42]
   }
   const frames = pose.sleep.slice()
   const leftTipX=23
-  const kinds = {r:[0,153],t:[1,265],y:[1,352],u:[0,178]}
+  const kinds = {r:[0,153],t:[1,265],y:[1,352],u:[1,178]}
   const clamp = n => Math.max(0,Math.min(1,n))
   const mix = (a,b,t) => a+(b-a)*t
   const wave = (t,width) => t<0 || t>=width ? 0 : Math.sin(Math.PI*t/width)
@@ -323,7 +323,7 @@ function createFace(root, audio) {
           earL+=2.3*reaction
           earR+=2.3*reaction
         }
-        if(h.key==='u') earL+=4.3*reaction
+        if(h.key==='u') earR+=4.3*reaction
         if(h.key==='t') earR+=3.1*reaction
       }
     }
@@ -371,7 +371,7 @@ function createFace(root, audio) {
       attr(z,'opacity',asleep?opacity.toFixed(2):0)
       if(!asleep) return
       const x=58+22*phase-1.4*phase*(1-phase)
-      const y=11-19.5*phase
+      const y=7-19.5*phase
       const size=4.2+5.6*phase
       const x1=x.toFixed(2), x2=(x+size).toFixed(2)
       attr(z,'d','M'+x1+' '+y.toFixed(2)+'H'+x2+'L'+x1+' '+(y+size).toFixed(2)+'H'+x2)
