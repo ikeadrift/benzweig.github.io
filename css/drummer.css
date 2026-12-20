@@ -344,7 +344,7 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
         --rise-time: 96ms;
         --pair-fade: var(--rise-time) var(--pulse-ease) var(--pulse-at);
         --rise: 0s;
-        --fall: 210ms var(--pulse-ease) calc(var(--pulse-at) + var(--rise-time) + 36ms);
+        --fall: 160ms var(--pulse-ease) calc(var(--pulse-at) + var(--rise-time) + 24ms);
     }
     .lead::before, .lead::after {
         --plug-motion: var(--wire-time) cubic-bezier(.3,0,.2,1) var(--lag);
