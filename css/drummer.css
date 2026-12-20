@@ -37,6 +37,7 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
 }
 .drum-machine__section {
     --wire-step: 48ms;
+    --last-wire: 2;
     --dot-size: 8px;
     /* Capture the unlit color before .lit changes a key's dot. */
     --waiting-ink: var(--dot);
@@ -313,8 +314,8 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
 .lead-t, .drum-machine__item--open { --index: 1; }
 .lead-y, .drum-machine__item--cymbal { --index: 2; }
 .lead-u, .drum-machine__item--cowbell { --index: 3; }
+/* On desktop keep the fade still between sleep and idle until T moves. */
 #robodrummer { --head-offset: -1px; }
-#robodrummer[data-pose="sleep"] { --head-offset: -1.5px; }
 #robodrummer[data-pose="play"] { --head-offset: -4px; }
 #robodrummer[data-pose="listen"] { --head-offset: -2px; }
 .lead-t::after {
@@ -328,6 +329,8 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
 }
 /* Carry the entire 6px ring through the edge of the key. */
 .paired .lead { --tip: -3px; }
+/* The visible branch sets both the unplug order and the switch melody. */
+.drum-machine__section:has(.drum-machine__item--cowbell:not(.hidden)) { --last-wire: 3; }
 .robot-wires::after, .lead-u { opacity: 0; }
 .drum-machine__section:has(.drum-machine__item--cowbell:not(.hidden)) .robot-wires::after,
 .drum-machine__section:has(.drum-machine__item--cowbell:not(.hidden)) .lead-u { opacity: 1; }
@@ -337,7 +340,7 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
     .drum-machine__section { --wire-time: 170ms; }
     /* Each cable reaches its key just as the dot appears. */
     .lead, .drum-machine__item:nth-child(n+4) {
-        --lag: calc((2 - min(2, var(--index))) * var(--wire-step));
+        --lag: calc(max(0, var(--last-wire) - var(--index)) * var(--wire-step));
     }
     .paired .lead, .paired .drum-machine__item:nth-child(n+4) {
         --lag: calc(var(--index) * var(--wire-step));
@@ -361,7 +364,7 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
         --rise-time: 96ms;
         --pair-fade: var(--rise-time) var(--pulse-ease) var(--pulse-at);
         --rise: 0s;
-        --fall: 160ms var(--pulse-ease) calc(var(--pulse-at) + var(--rise-time) + 24ms);
+        --fall: 120ms var(--pulse-ease) calc(var(--pulse-at) + var(--rise-time) + 24ms);
     }
     .lead::before, .lead::after {
         --plug-motion: var(--wire-time) cubic-bezier(.3,0,.2,1) var(--lag);

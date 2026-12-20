@@ -394,24 +394,25 @@ function createFace(root, audio) {
 // has strong modes near 555, 826 and 1111 Hz.
 const powerTones={
   // A rounded electronic tom with a little pitch scoop.
-  blip:{notes:[277,415,659],level:.12,bend:.76,attack:.003,
+  // U adds the octave of T, close to the cowbell's 826 Hz mode.
+  blip:{notes:[277,415,659,830],level:.12,bend:.76,attack:.003,
     partials:[[1,1,.084],[2,.15,.047],[3,.06,.024]]},
 };
 
-function playPower(context,output,tone,on,start,step){
+function playPower(context,output,tone,on,start,step,last=2){
   const voice=powerTones[tone];
   const bus=context.createGain();
   bus.connect(output);
   const oscillators=[];
-  for(let i=0;i<3;i++){
-    const pitch=voice.notes[on?i:2-i];
+  for(let i=0;i<=last;i++){
+    const pitch=voice.notes[on?i:last-i];
     const at=start+step*i;
     // Give the landing tone a slightly longer tail.
-    const accent=[.84,.76,1][i]*(on?1:.87);
+    const accent=(i===last ? 1 : i===0 ? .84 : .76)*(on?1:.87);
     for(const [ratio,level,tail] of voice.partials){
       const osc=context.createOscillator(),env=context.createGain();
       const frequency=pitch*ratio;
-      const end=at+tail*(i===2?1.5:1);
+      const end=at+tail*(i===last?1.5:1);
       osc.frequency.setValueAtTime(frequency*voice.bend,at);
       osc.frequency.exponentialRampToValueAtTime(frequency,at+Math.min(.014,tail*.4));
       env.gain.setValueAtTime(0,at);
@@ -445,11 +446,13 @@ function createPowerSound(context,kit){
   function play(on){
     quiet();
     if(!context)return;
-    const step=parseFloat(getComputedStyle(kit).getPropertyValue('--wire-step'))/1000;
+    const style=getComputedStyle(kit);
+    const step=parseFloat(style.getPropertyValue('--wire-step'))/1000;
+    const last=Number(style.getPropertyValue('--last-wire'))||2;
     // Start with the first moving wire. Leave one short scheduling margin
     // for the oscillators, even if the audio clock has only just started.
     const at=context.currentTime+.005;
-    cancel=playPower(context,Howler.masterGain||context.destination,'blip',on,at,step);
+    cancel=playPower(context,Howler.masterGain||context.destination,'blip',on,at,step,last);
   }
   return {play,quiet};
 }
