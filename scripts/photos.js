@@ -223,47 +223,82 @@
   // the entire move without measuring the DOM on each animation frame.
   function zoom(from, to, full, alpha, velocity, done) {
     if (reduced.matches || !image.animate) return done?.();
-    const duration = closing ? 310 : 400;
+    const vx = velocity?.x || 0, vy = velocity?.y || 0;
+    const speed = Math.hypot(vx,vy);
+    // Taps, Escape, ArrowDown and a drag released at rest share the floor.
+    // Let faster throws coast farther and take more time to settle.
+    const strength = speed / Math.hypot(1.35,speed);
+    const duration = closing ? 400 + 260*strength : 400;
     const spring = photos.dataset.zoom !== 'ease';
     const count = spring ? Math.ceil(duration * .12) : 1;
     const x = r => r.left + r.width/2 - full.left - full.width/2;
     const y = r => r.top + r.height/2 - full.top - full.height/2;
-    const vx = velocity?.x || 0, vy = velocity?.y || 0;
-    const speed = Math.hypot(vx,vy);
-    // Roll off very fast throws gradually so two hard flicks still differ.
+    const endX = x(to), endY = y(to);
+    const dx = x(from)-endX, dy = y(from)-endY;
+
+    // Project the release along its own vector. When the throw points
+    // directly at a nearby thumbnail, shorten the coast to avoid crossing
+    // it before the photo has even finished shrinking.
     const limit = 1 / Math.hypot(1, speed/7.2);
-    const coast = Math.min(1, speed / 1.4);
-    // Give a tap and a keyboard close the same quiet rebound. Bound it by
-    // thumbnail size so a long trip back to a small photo stays subtle.
-    const strength = speed / (speed+.9);
-    const travel = Math.abs(from.width - to.width);
-    const overshoot = closing
-      ? Math.min(.008, .01*to.width/Math.max(1,travel)) * (1+.5*strength)
-      : .0045;
-    // Set the first peak directly. Fast throws get a little more room to coast.
-    const peak = duration * (.62 + .05*strength);
-    const frequency = Math.PI / peak;
-    const decay = -Math.log(overshoot) / peak;
-    const impulse = t => Math.sin(frequency*t)/frequency;
-    const response = t => Math.exp(-decay*t)*(Math.cos(frequency*t)+decay*impulse(t));
+    const coast = speed / Math.hypot(.75,speed);
+    const toward = Math.max(0, -(vx*dx + vy*dy)*limit / (dx*dx + dy*dy || 1));
+    const coastTime = 52 / Math.hypot(1, 64*toward);
+
+    // Most of the rebound is in depth. Limit the center's overshoot to
+    // a small fraction of the tile even after a long diagonal throw.
+    const reach = Math.hypot(dx,dy) + .5*speed*limit*coastTime;
+    const travel = Math.abs(from.width-to.width)/to.width;
+    const bounce = .01 + .012*strength;
+    const rebound = speed
+      ? bounce / Math.hypot(1,bounce*reach/(.034*to.width))
+      : Math.min(.0096, .012/Math.max(1,travel), .034*to.width/Math.max(1,reach));
+    const decay = -Math.log(rebound);
+    const peakAt = .65;
+    const crossAt = peakAt * (1 - Math.atan(Math.PI/decay)/Math.PI);
+    const smallAt = crossAt - (.09 + .065*strength);
+    const quiet = Math.min(.012, .0096*travel);
+    const depth = quiet + (Math.min(.065,.024+.025*travel)-quiet)*strength;
+    // Zero velocity at both ends. Negative curvature moves the fastest
+    // part of the return earlier, leaving a long, quiet finish.
+    const remaining = (p,curve) => (1-p)**3*(1+3*p+curve*p*p);
+
+    // Pin all three landmarks, even on a short return. No per-frame layout.
     const frames = [];
-    for (let i=0; i<=count; i++) {
-      const u = i/count, t = u*duration;
-      const tail = Math.max(0, 4*u-3);
-      const settle = 1 - tail*tail*(3-2*tail);
-      const left = response(t)*settle;
-      const mix = (a,b) => b + (a-b)*left;
-      // Let a fast release travel in its own direction for the first few
-      // frames. Scale starts settling immediately, even on a hard throw.
-      const pullTime = t*(1-coast*Math.exp(-t/60));
-      const carry = impulse(t)*Math.exp(-decay*pullTime)*settle;
-      const remaining = coast ? response(pullTime)*settle : left;
-      const position = (a,b,v) => b + (a-b)*remaining + v*limit*carry;
-      const dx = position(x(from),x(to),vx);
-      const dy = position(y(from),y(to),vy);
-      const sx = mix(from.width,to.width)/full.width;
-      const sy = mix(from.height,to.height)/full.height;
-      frames.push({transform:`translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`, opacity:mix(alpha,1)});
+    const steps = Array.from({length:count+1},(_,i)=>i/count);
+    if (closing && spring) {
+      for (const u of speed ? [smallAt,crossAt,peakAt] : [crossAt,peakAt])
+        steps[Math.round(count*u)] = u;
+    }
+    for (const u of steps) {
+      const t = u*duration;
+      let size, position, carry = 0, inset = 0;
+      if (closing) {
+        const approach = Math.min(1, u/crossAt);
+        const pull = 1 - coast*(1-approach)**2.65;
+        const phase = u*pull/peakAt;
+        position = phase <= 1
+          ? Math.exp(-decay*phase)*(Math.cos(Math.PI*phase) + decay/Math.PI*Math.sin(Math.PI*phase))
+          : -rebound*remaining((u-peakAt)/(1-peakAt),3);
+        // At rest, drive all four edges with one spring so the photo
+        // reaches its frame and settles in a single motion.
+        size = position;
+        if (speed) {
+          // A flick rolls through the turn, growing as the center reverses.
+          size = remaining(Math.min(1,u/smallAt),-coast);
+          inset = depth*(1-size)*remaining(Math.max(0,(u-smallAt)/(1-smallAt)),-3);
+          const arc = 1 - .5*approach*approach*(3-2*approach);
+          carry = -limit*coastTime*Math.expm1(-t/coastTime)*arc;
+        }
+      } else {
+        const tail = Math.max(0, 4*u-3);
+        size = position = (1+t*.028)*Math.exp(-t*.028)*(1-tail*tail*(3-2*tail));
+      }
+      const tx = endX + (dx + vx*carry)*position;
+      const ty = endY + (dy + vy*carry)*position;
+      const mix = (a,b) => b + (a-b)*size;
+      const sx = (mix(from.width,to.width)-to.width*inset)/full.width;
+      const sy = (mix(from.height,to.height)-to.height*inset)/full.height;
+      frames.push({offset:u, transform:`translate3d(${tx}px,${ty}px,0) scale(${sx},${sy})`, opacity:mix(alpha,1)});
     }
     animate(frames, duration, done, spring ? 'linear' : easing);
   }
