@@ -316,8 +316,9 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
 .lead-u, .drum-machine__item--cowbell { --index: 3; }
 /* On desktop keep the fade still between sleep and idle until T moves. */
 #robodrummer { --head-offset: -1px; }
-#robodrummer[data-pose="play"] { --head-offset: -4px; }
-#robodrummer[data-pose="listen"] { --head-offset: -2px; }
+#robodrummer:is([data-pose="listen"], [data-pose="play"]) { --head-offset: -3px; }
+#robodrummer[data-pose="listen"] .portrait { translate: 0 -1px; }
+#robodrummer[data-pose="play"] .portrait { translate: 0 1px; }
 .lead-t::after {
     /* Anchor the gradient to the head end, even mid-reversal. */
     bottom: calc(var(--head-clearance) - var(--head-offset));
@@ -337,6 +338,9 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
 
 @media (prefers-reduced-motion: no-preference) {
     #robodrummer[data-pose="sleep"] { --pose-time: 530ms; }
+    #robodrummer .portrait {
+        transition: translate var(--pose-time, 180ms) cubic-bezier(.18,.7,.24,1);
+    }
     .drum-machine__section { --wire-time: 170ms; }
     /* Each cable reaches its key just as the dot appears. */
     .lead, .drum-machine__item:nth-child(n+4) {
