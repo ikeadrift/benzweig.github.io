@@ -122,7 +122,8 @@
 
   const cache = new Map();
   const easing = 'cubic-bezier(.22,.78,.2,1)';
-  let motion, peer, peerMotion, drag, wheel;
+  let motion, peer, peerMotion, drag, wheel, retap;
+  const landings = new Map();
   let opening = 0;
   let closing = false, moved = false, paginated = false;
 
@@ -182,6 +183,8 @@
     frames[current].classList.remove('selected');
     current = index;
     const frame = frames[index];
+    landings.get(index)?.cancel();
+    landings.delete(index);
     frame.classList.add('selected');
     paginated = !entering;
     if (paginated) returnRect();
@@ -197,6 +200,10 @@
     prepare(index - 1);
     prepare(index + 1);
 
+    upgradePhoto(index);
+  }
+
+  function upgradePhoto(index) {
     const large = thumbnail(index).dataset.large;
     if (large && image.getAttribute('src') !== large) {
       const target = image;
@@ -340,19 +347,23 @@
     const active = image.animate(keyframes, {duration, easing:curve, fill:'both'});
     motion = active;
     active.onfinish = () => {
-      if (motion !== active) return;
+      // Keep the last frame while a press that began during the return
+      // is still down. Its release decides whether to close or reopen.
+      if (motion !== active || (closing && retap)) return;
       active.cancel();
       motion = null;
       done?.();
     };
   }
 
-  photos.addEventListener('click', async event => {
+  photos.addEventListener('click', event => {
     const frame = event.target.closest('button');
-    if (!frame || viewer.open) return;
+    if (frame && !viewer.open) openPhoto(frames.indexOf(frame));
+  });
+
+  async function openPhoto(index) {
     const ticket = ++opening;
     wheel = null;
-    const index = frames.indexOf(frame);
     const source = thumbnail(index);
     image.alt = source.alt;
     image.src = source.currentSrc || source.src;
@@ -377,7 +388,7 @@
     moved = false;
     zoom(start, full, full, 1);
     backdrop(1, 'open');
-  });
+  }
 
   function endDrag() {
     const gesture = drag;
@@ -421,6 +432,74 @@
     }
     if (offscreen) animate([start,{transform:'scale(.92)',opacity:0}],310,finish);
     else zoom(bounds, target, full, start.opacity, velocity, finish);
+  }
+
+  // The modal makes the grid inert. Hit-test only on a new press during
+  // dismissal, giving the moving image priority over the tiles behind it.
+  function catchPhoto(event) {
+    const {clientX:x, clientY:y, pointerId:id} = event;
+    const index = event.target === image ? current : frames.findIndex((frame,i) => {
+      const r = (landings.has(i) ? thumbnail(i) : frame).getBoundingClientRect();
+      return x >= r.left && x < r.right && y >= r.top && y < r.bottom;
+    });
+    if (index < 0) return;
+    moved = true;
+    retap = {id,x,y,index,ticket:++opening,target:index === current ? image : prepare(index)};
+    viewer.setPointerCapture(id);
+  }
+
+  // When a different photo opens, finish the old return behind the scrim.
+  // Express the same animation relative to the tile instead of the viewer.
+  function landInGrid() {
+    if (!motion || motion.playState === 'finished' || reduced.matches) return;
+    const keys = motion.effect.getKeyframes();
+    const end = new DOMMatrix(keys.at(-1).transform);
+    const local = keys.map(({transform,computedOffset:offset}) => {
+      const m = new DOMMatrix(transform);
+      const x = m.m41-end.m41, y = m.m42-end.m42;
+      return {offset,transform:`translate3d(${x}px,${y}px,0) scale(${m.m11/end.m11},${m.m22/end.m22})`};
+    });
+    const index = current;
+    const landing = thumbnail(index).animate(local,motion.effect.getTiming());
+    landing.currentTime = motion.currentTime ?? 0;
+    landings.set(index,landing);
+    landing.onfinish = () => {
+      landing.cancel();
+      if (landings.get(index) === landing) landings.delete(index);
+    };
+  }
+
+  function reopen({index,target}) {
+    const same = index === current;
+    const start = (same ? image : thumbnail(index)).getBoundingClientRect();
+    const alpha = same ? visualPose(image).opacity : 1;
+    if (!same) landInGrid();
+    resetMotion();
+    closing = false;
+    if (same) {
+      upgradePhoto(index);
+    } else {
+      image.replaceWith(target);
+      image = target;
+      select(index,true);
+    }
+    const full = image.getBoundingClientRect();
+    zoom(start,full,full,alpha);
+    backdrop(1,'open');
+  }
+
+  async function releasePhoto(open) {
+    const press = retap;
+    retap = null;
+    if (open && press.target.naturalWidth) return reopen(press);
+    if (motion?.playState === 'finished') motion.onfinish();
+    if (!open) return;
+    // A distant tile may still be decoding. Let the old close finish
+    // normally and honor the tap only if it's still the latest one.
+    await press.target.decode?.().catch(() => {});
+    if (press.ticket !== opening) return;
+    if (!viewer.open) openPhoto(press.index);
+    else if (closing && press.target.naturalWidth) reopen(press);
   }
 
   const pose = (x,opacity=1,y=0,scale=1) => ({
@@ -480,7 +559,9 @@
   });
   viewer.addEventListener('keydown', event => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.key === 'ArrowDown') {
+    // Handle Escape here too. A second quick native dialog cancellation
+    // can close the modal before the return animation has finished.
+    if (event.key === 'ArrowDown' || event.key === 'Escape') {
       event.preventDefault();
       dismiss();
       return;
@@ -573,7 +654,8 @@
 
   viewer.addEventListener('pointerdown', event => {
     const mouse = event.pointerType==='mouse';
-    if (closing || drag || !event.isPrimary || event.button !== 0 || (!mouse && window.visualViewport?.scale > 1)) return;
+    if (retap || drag || !event.isPrimary || event.button !== 0 || (!mouse && window.visualViewport?.scale > 1)) return;
+    if (closing) return catchPhoto(event);
     moved = false;
     const {clientX:x, clientY:y, timeStamp:t} = event;
     drag = {x,y,lastX:x,lastY:y,t,id:event.pointerId,mouse,samples:mouse ? [{t,x,y}] : []};
@@ -617,6 +699,8 @@
   }
 
   function trackPointer(event) {
+    if (retap && event.pointerId === retap.id &&
+        Math.hypot(event.clientX-retap.x,event.clientY-retap.y)>10) releasePhoto(false);
     if (!drag || event.pointerId !== drag.id) return;
     if (drag.mouse) {
       // Even the movements before the drag threshold help measure a short
@@ -706,6 +790,10 @@
   viewer.addEventListener('pointermove', trackPointer);
 
   function release(event) {
+    if (retap && event.pointerId === retap.id) {
+      return releasePhoto(event.type === 'pointerup' &&
+        Math.hypot(event.clientX-retap.x,event.clientY-retap.y)<=10);
+    }
     if (!drag || event.pointerId !== drag.id) return;
     const up = event.type === 'pointerup';
     if (up && (event.clientX !== drag.lastX || event.clientY !== drag.lastY)) trackPointer(event);
