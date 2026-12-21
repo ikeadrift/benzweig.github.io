@@ -581,7 +581,7 @@ if(audio){
   else window.addEventListener('load',warmKit,{once:true});
 }
 
-const robotDelaySeconds = 0.002;
+const robotDelaySeconds = 0.001;
 function sound(name,beatTime,level) {
   const time = beatTime + robotDelaySeconds;
   const src=audio.createBufferSource(), gain=audio.createGain();
