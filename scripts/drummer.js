@@ -626,11 +626,9 @@ if(audio){
   else window.addEventListener('load',warmKit,{once:true});
 }
 
-const robotDelaySeconds = 0.001;
-function sound(name,beatTime,level) {
-  const time = beatTime + robotDelaySeconds;
+function sound(name,time,level) {
   const hidden=bell.classList.contains('hidden');
-  const opportunity=hidden?firstBell.consider(player,name,beatTime,level):null;
+  const opportunity=hidden?firstBell.consider(player,name,time,level):null;
   if(opportunity?.level&&!Array.from(sounding).some(hit=>hit.bell)){
     name='cowbell';
     level=opportunity.level;
