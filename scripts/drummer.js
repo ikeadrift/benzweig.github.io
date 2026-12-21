@@ -1,6 +1,7 @@
 (() => {
-function createMix(context) {
-  if (!context) return null;
+function limitDrums(context, master) {
+  // Map ±4 into the waveshaper's ±1 input range. The curve restores unity
+  // gain up to the soft knee at .78, with no lookahead on the player's taps.
   const mix = context.createGain();
   mix.gain.value = .25;
   const shaper = context.createWaveShaper();
@@ -9,8 +10,9 @@ function createMix(context) {
     const excess = Math.abs(x) - .78;
     return excess <= 0 ? x : Math.sign(x) * (.78 + .20 * Math.tanh(excess / .20));
   });
-  mix.connect(shaper).connect(context.destination);
-  return mix;
+  // Use the same output even during model loading and Howl fallback playback.
+  master.disconnect();
+  master.connect(mix).connect(shaper).connect(context.destination);
 }
 // A drum shortcut can turn :focus-visible back on for the last clicked
 // button. Keep native focus and the tab order, but wait for navigation.
@@ -457,8 +459,6 @@ function createPowerSound(context,kit){
   return {play,quiet};
 }
 
-// Manual and paired playback use the same decoded samples and Web Audio clock.
-// The unpaired kit routes straight to Howler's master gain at full level.
 const toggle = document.getElementById('robodrummer');
 const status = toggle.querySelector('#robot-status');
 const announcement = document.getElementById('robot-announcement');
@@ -466,6 +466,7 @@ const track = toggle.querySelector('.robot-track');
 const kit = toggle.closest('.drum-machine__section');
 const modelURL = document.currentScript.dataset.model;
 const audio = Howler.ctx;
+if (audio && Howler.masterGain) limitDrums(audio, Howler.masterGain);
 const pads = new Map([...kit.querySelectorAll('.drum-machine__item-key')].map(key =>
   [key.id.slice(4),key.closest('button')]));
 const voices = ['closed','open','cymbal','cowbell'];
@@ -543,10 +544,7 @@ async function load(){
     const [model]=await Promise.race([resources,timeout]);
     if(typeof model.ExpressiveDrummer!=='function'||typeof model.PartnerDrummer!=='function')
       throw new Error('Invalid Robo Drummer module');
-    const mix=createMix(audio),human=audio.createGain();
-    human.gain.value=.6;
-    human.connect(mix);
-    engine={model,mix,human};
+    engine=model;
     loadState='idle';
   }catch(error){
     files.controller.abort();
@@ -586,8 +584,8 @@ if(audio){
 function sound(name,time,level) {
   const src=audio.createBufferSource(), gain=audio.createGain();
   src.buffer=samples.get(name);
-  gain.gain.value=.6*level;
-  src.connect(gain).connect(engine.mix);
+  gain.gain.value=level;
+  src.connect(gain).connect(Howler.masterGain);
   src.start(time);
   face.cue(name,time);
   const flash=setTimeout(()=>{
@@ -684,7 +682,7 @@ function tick(){
 function tap(name,time){
   if(player && time>=player.expires) stop();
   if(!player){
-    player=new engine.model.ExpressiveDrummer({
+    player=new engine.ExpressiveDrummer({
       seed:crypto.getRandomValues(new Uint32Array(1))[0],
       meter:'auto',
       feel:'hybrid',
@@ -728,7 +726,7 @@ kit.addEventListener('drumstrike',event=>{
     // model inference, DOM updates and timer bookkeeping after start().
     const src=audio.createBufferSource();
     src.buffer=buffer;
-    src.connect(active && engine ? engine.human : Howler.masterGain);
+    src.connect(Howler.masterGain);
     src.start(time);
     event.preventDefault();
   }
