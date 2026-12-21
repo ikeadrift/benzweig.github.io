@@ -471,6 +471,51 @@ const pads = new Map([...kit.querySelectorAll('.drum-machine__item-key')].map(ke
   [key.id.slice(4),key.closest('button')]));
 const voices = ['closed','open','cymbal','cowbell'];
 const bell = pads.get('cowbell');
+// Page-scoped discovery. Only completed, active accompaniment counts.
+// Changing the sound of one closed hat here keeps it out of the model's
+// history, so the reveal can't turn into evidence for a cowbell pattern.
+class FirstBell {
+  elapsed=0;
+  scores=[];
+  previous=null;
+
+  pause(){
+    this.previous=null;
+    this.scores.length=0;
+  }
+
+  consider(d,name,time,gain){
+    const p=d.period, estimate=d.bellScore;
+    if(!p||d.listening11||d.enter12||d.step!==estimate?.step||time-d.last>1.35*p)return null;
+    const eligible=name==='closed'&&!(d.step&1)&&gain>=.16;
+    const score=eligible?Math.log(Math.max(1e-8,estimate.prob))+
+      1.35*gain+.8*estimate.strength:null;
+    let use=false;
+    if(eligible&&this.elapsed>=5&&this.scores.length>=5){
+      // Prefer the strongest bell candidates within THIS groove. Relax
+      // the percentile over actual playing time, never on a wall timer.
+      const higher=this.scores.filter(v=>v>score).length;
+      const fraction=Math.min(1,(this.elapsed-5)/15);
+      use=higher<=fraction*fraction*this.scores.length;
+    }
+    return {time,p,score,level:use?.22*estimate.strength:0};
+  }
+
+  heard(note){
+    if(!note){this.previous=null;return;}
+    const {time,p,score}=note;
+    if(this.previous!=null&&time>this.previous&&time-this.previous<=1.75*p){
+      this.elapsed+=time-this.previous;
+    }
+    this.previous=time;
+    if(score!=null){
+      this.scores.push(score);
+      if(this.scores.length>20)this.scores.shift();
+    }
+  }
+}
+
+const firstBell = new FirstBell();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const face = createFace(toggle, audio || {currentTime:0});
 const power=createPowerSound(audio,kit);
@@ -584,6 +629,12 @@ if(audio){
 const robotDelaySeconds = 0.001;
 function sound(name,beatTime,level) {
   const time = beatTime + robotDelaySeconds;
+  const hidden=bell.classList.contains('hidden');
+  const opportunity=hidden?firstBell.consider(player,name,beatTime,level):null;
+  if(opportunity?.level&&!Array.from(sounding).some(hit=>hit.bell)){
+    name='cowbell';
+    level=opportunity.level;
+  }
   const src=audio.createBufferSource(), gain=audio.createGain();
   src.buffer=samples.get(name);
   gain.gain.value=level;
@@ -597,6 +648,7 @@ function sound(name,beatTime,level) {
     }
     const pad=pads.get(name);
     if(pad===bell) bell.classList.remove('hidden');
+    else if(hidden) firstBell.heard(opportunity);
     // Reuse the manual strike's animation and its animationend cleanup.
     // A second stroke can land before the previous wiggle finishes.
     if(!reducedMotion.matches){
@@ -610,12 +662,13 @@ function sound(name,beatTime,level) {
     pad.classList.add('lit');
     lamps.set(pad,setTimeout(()=>pad.classList.remove('lit'),110));
   }, Math.max(0,(time-audio.currentTime)*1000));
-  const hit={src,flash,time};
+  const hit={src,flash,time,bell:name==='cowbell'};
   sounding.add(hit);
   src.onended=()=>{ clearTimeout(flash); sounding.delete(hit); };
 }
 
 function stop(){
+  firstBell.pause();
   clearInterval(beatTimer);
   beatTimer=null;
   player=null;
@@ -690,7 +743,6 @@ function tap(name,time){
       feel:'hybrid',
       variation:'wild',
       accents:true,
-      bellLift:1,
       dynamics:true
     });
     face.listen(player);
@@ -699,6 +751,7 @@ function tap(name,time){
   const previousTempo=player.tempoRevision;
   player.tap(name,time);
   if(player.tempoRevision!==previousTempo){
+    firstBell.pause();
     // Retire the old grid's queued replies. Let audible cymbals ring out.
     // The new clock already heard the transition taps. The first audible
     // reply switches LISTENING back to the new BPM.
