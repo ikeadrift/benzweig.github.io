@@ -91,7 +91,7 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
     padding: var(--thumb-gap);
     border-radius: 1px;
 }
-[aria-checked="false"] .robot-track { background: var(--key-bg); }
+[aria-checked="false"] .robot-track { background: var(--key-bg); color: var(--muted); }
 #robot-status {
     position: static;
     display: block;
@@ -141,7 +141,7 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
     transform: translateX(var(--thumb, var(--rest, 0px)));
     background: var(--white);
 }
-/* The thumb covers the left ring when off and the right dot when on. */
+/* Both marks can be exposed while the thumb is sliding. */
 .robot-track::after {
     content: "";
     position: absolute;
@@ -150,9 +150,9 @@ body, .viewer[data-page-backdrop]::after { background-color: var(--paper); }
     width: var(--dot-size);
     height: var(--dot-size);
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1.5px var(--white), var(--travel) 0 var(--muted);
+    box-shadow: inset 0 0 0 1.5px currentColor, var(--travel) 0 currentColor;
 }
-[aria-checked="true"] .robot-track { --rest: var(--travel); background: var(--gold); }
+[aria-checked="true"] .robot-track { --rest: var(--travel); background: var(--gold); color: var(--white); }
 #robodrummer[aria-checked="true"] { color: var(--ink); }
 #robodrummer .portrait {
     display: block;
@@ -241,7 +241,7 @@ html[data-pointer-focus] #robodrummer:focus .robot-track { outline: none; }
 @media (prefers-reduced-motion: no-preference) {
     #robodrummer { transition: color 150ms ease-out; }
     [data-drum-intro] #robodrummer { animation: intro-copy .48s ease-out 930ms backwards; }
-    .robot-track { transition: background-color .14s; }
+    .robot-track { transition: background-color .14s, color .14s; }
     .robot-track::before { transition: transform .17s cubic-bezier(.2,.7,.22,1); }
     #robodrummer:active .robot-track::before { transition-duration: 0s; }
 }
