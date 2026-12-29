@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WAKE Alpha / Hydrofoil Racing</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://wake.ikeadrift.com">
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://wake.ikeadrift.com/icons/192.png">
+<meta name="theme-color" content="#101317">
+<style>
+  html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; overflow: hidden }
+  body { background: #101317 }
+  iframe { display: block }
+</style>
+</head>
+<body>
+<iframe title="WAKE Alpha / Hydrofoil Racing" allow="autoplay; fullscreen; gamepad; clipboard-write; web-share" referrerpolicy="no-referrer"></iframe>
+<script>
+  const game = document.querySelector('iframe')
+  const target = new URL('https://wake.ikeadrift.com/alpha')
+  target.search = location.search
+  target.hash = location.hash
+  game.src = target.href
+  game.addEventListener('load', () => game.focus())
+</script>
+<noscript><a href="https://wake.ikeadrift.com/alpha">WAKE Alpha</a></noscript>
+</body>
+</html>
